@@ -1,5 +1,5 @@
 #!/bin/sh
-'''exec' "/media/jeet-dodiya/New Volume/hunarhub/backend/venv/bin/python3" "$0" "$@"
+'''exec' "/media/ad/New Volume/hunarhub/backend/venv/bin/python3" "$0" "$@"
 ' '''
 # -*- coding: utf-8 -*-
 import re
