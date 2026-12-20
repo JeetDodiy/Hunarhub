@@ -1,0 +1,256 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Describe Your Problem — HunarHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+      .pb-safe {
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      .pt-safe {
+        padding-top: env(safe-area-inset-top, 0px);
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#111827',
+            'primary-hover': '#1F2937',
+            'on-primary': '#FFFFFF',
+            secondary: '#D97706',
+            'secondary-deep': '#92400E',
+            'secondary-warm': '#F59E0B',
+            'secondary-tint': '#FEF3C7',
+            surface: '#F8F9FA',
+            'surface-container-lowest': '#FFFFFF',
+            'surface-container-low': '#F3F4F6',
+            'on-surface': '#111827',
+            'on-surface-variant': '#4B5563',
+            outline: '#6B7280',
+            'border-subtle': '#E5E7EB',
+            verified: '#0284C7',
+            online: '#16A34A',
+          },
+          fontFamily: {
+            headline: ['"Plus Jakarta Sans"', 'sans-serif'],
+            title: ['"Plus Jakarta Sans"', 'sans-serif'],
+            body: ['"Inter"', 'sans-serif'],
+            label: ['"Inter"', 'sans-serif'],
+          },
+          fontSize: {
+            'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.015em', fontWeight: '700' }],
+            'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '700' }],
+            'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '19px', fontWeight: '400' }],
+            'label-md': ['13px', { lineHeight: '18px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased">
+  <div class="min-h-[884px] flex flex-col bg-surface max-w-md mx-auto relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-40 pt-safe bg-surface/90 backdrop-blur-xl border-b border-border-subtle/70">
+      <div class="h-14 px-4 flex items-center gap-2">
+        <button type="button" aria-label="Go back" class="w-10 h-10 -ml-1.5 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container-low active:scale-95 transition-all shrink-0">
+          <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+        </button>
+        <h1 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">
+          Describe Your Problem
+        </h1>
+      </div>
+    </header>
+
+    <!-- Main Form Content -->
+    <main class="flex-1 px-4 pt-3.5 pb-5 grid gap-4 content-start">
+
+      <!-- Selected Worker Mini-Banner -->
+      <section aria-label="Selected worker" class="bg-surface-container-lowest rounded-2xl border border-border-subtle px-3.5 py-3 shadow-[0_2px_12px_rgba(17,24,39,0.04)] flex items-center gap-3">
+        <div class="relative shrink-0">
+          <div class="w-11 h-11 rounded-full overflow-hidden bg-surface-container-low ring-2 ring-secondary-tint">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDboedwr3jnEaNjsjTRqGNMshaAw4CruuRGx236hUcEDucsSsBUZHheJuy9KY0bV_jYkxPJgTT7MrDO_da0Vt5ezXqzVxLJOtu5cT5J9YHlmcBlDtXZGDYMHr2w4GQXJkFyP61CUGevp2wbzQl9haxLspzVQOaRLAXvftBxkluCWaMhq7g-uDB_3ZzKsniudQycPgn0t0tWikqvh6ZjiEUKRoRfJDKNWrXN7oRQ7ubR96BgT90TNlrrp7V9alW0gA" alt="Ramesh Patel" class="w-full h-full object-cover">
+          </div>
+          <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-online ring-2 ring-surface-container-lowest"></span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <p class="font-label text-label-md text-on-surface truncate" data-design-text-token="label-md">
+              Booking: Ramesh Patel (Expert Plumber)
+            </p>
+            <span class="material-symbols-outlined text-verified text-[17px] shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" title="Verified Professional">verified</span>
+          </div>
+          <p class="font-label text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">
+            Starting visit ₹149 • Arrives in 25 mins
+          </p>
+        </div>
+      </section>
+
+      <!-- 1. Issue Description Textarea -->
+      <section aria-label="Problem description" class="grid gap-2">
+        <label for="problem-details" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+          Issue Details
+        </label>
+        <textarea id="problem-details" rows="3" placeholder="Explain the issue in detail..." class="w-full rounded-2xl bg-surface-container-lowest border border-border-subtle px-4 py-3 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary outline-none shadow-[0_2px_10px_rgba(17,24,39,0.03)] resize-none text-pretty">Kitchen sink pipe is leaking continuously under the cabinet.</textarea>
+      </section>
+
+      <!-- 2. Photo Upload Dropzone -->
+      <section aria-label="Upload problem photo" class="grid gap-2">
+        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+          Problem Photo
+        </span>
+        <div class="rounded-2xl border-2 border-dashed border-secondary/70 bg-secondary-tint/25 p-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-xl bg-secondary-tint flex items-center justify-center text-secondary-deep shrink-0">
+              <span class="material-symbols-outlined text-[22px]">photo_camera</span>
+            </div>
+            <div class="grid gap-0.5 min-w-0">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+                Upload Problem Photo
+              </span>
+              <span class="font-label text-label-sm text-secondary-deep" data-design-text-token="label-sm">
+                1 photo attached
+              </span>
+            </div>
+          </div>
+
+          <!-- Attached Thumbnail Preview -->
+          <div class="relative shrink-0">
+            <div class="w-14 h-14 rounded-xl overflow-hidden border border-secondary/30 shadow-sm bg-surface-container-lowest">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDht5MAp7-p2emHnwyvwwl9KGAYw4i1ley4it0MjJBGmiyDSSbNgFSV944rSfKtTTJEAIhcjmzE7_bfrAgZ4Pg4RT7e-BdtpYPqYrz0Y0BeEJuTAfFy4ucsLwKhsvMW9DALNYpPtmncms385vksJZBVwq4E8_joi7vGfIoLQY5oUqOKcgzhXNxEUJJhWFUi9E-Q8Q0FM9NAXCa0MZKM6A6DhFm3V4Xpogjf4uup0ki5XwU-oXuFn0hEEpuirQ" alt="Leaking kitchen sink pipe preview" class="w-full h-full object-cover">
+            </div>
+            <button type="button" aria-label="Remove attached photo" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-sm hover:bg-primary-hover">
+              <span class="material-symbols-outlined text-[13px]">close</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Service Address Card -->
+      <section aria-label="Service address" class="grid gap-2">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+            Service Address
+          </span>
+          <button type="button" class="font-label text-label-md text-secondary-deep hover:underline">
+            <span data-design-text-token="label-md">Change</span>
+          </button>
+        </div>
+        <div class="bg-surface-container-lowest rounded-2xl border border-border-subtle p-3.5 shadow-[0_2px_10px_rgba(17,24,39,0.03)] flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-surface-container-low flex items-center justify-center text-secondary shrink-0 mt-0.5">
+            <span class="material-symbols-outlined text-[20px]">location_on</span>
+          </div>
+          <div class="grid gap-0.5 min-w-0">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+              Home
+            </span>
+            <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+              402, Shivalik Heights, University Road, Rajkot
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Preferred Time Selector Pills -->
+      <section aria-label="Preferred time" class="grid gap-2">
+        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+          Preferred Time
+        </span>
+        <div id="time-pills" class="flex flex-wrap gap-2">
+          <button type="button" data-selected="true" class="px-3.5 py-2 rounded-full bg-primary text-on-primary border border-primary font-label text-label-sm shadow-sm active:scale-95 transition-all">
+            <span data-design-text-token="label-sm">As Soon As Possible</span>
+          </button>
+          <button type="button" data-selected="false" class="px-3.5 py-2 rounded-full bg-surface-container-lowest text-on-surface-variant border border-border-subtle font-label text-label-sm hover:border-primary/40 active:scale-95 transition-all">
+            <span data-design-text-token="label-sm">Today Evening</span>
+          </button>
+          <button type="button" data-selected="false" class="px-3.5 py-2 rounded-full bg-surface-container-lowest text-on-surface-variant border border-border-subtle font-label text-label-sm hover:border-primary/40 active:scale-95 transition-all">
+            <span data-design-text-token="label-sm">Tomorrow Morning</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom CTA -->
+    <footer class="sticky bottom-0 z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl border-t border-border-subtle shadow-[0_-4px_20px_rgba(17,24,39,0.06)]">
+      <div class="px-4 py-3.5">
+        <button id="submit-request-btn" type="button" class="w-full h-12 px-5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-label text-label-md flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition-all">
+          <span data-design-text-token="label-md">Send Request &amp; Start Chat</span>
+          <span class="material-symbols-outlined text-[18px]">send</span>
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const pills = document.querySelectorAll('#time-pills button');
+      pills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          pills.forEach((p) => {
+            p.dataset.selected = 'false';
+            p.classList.remove('bg-primary', 'text-on-primary', 'border-primary', 'shadow-sm');
+            p.classList.add('bg-surface-container-lowest', 'text-on-surface-variant', 'border-border-subtle');
+          });
+          pill.dataset.selected = 'true';
+          pill.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant', 'border-border-subtle');
+          pill.classList.add('bg-primary', 'text-on-primary', 'border-primary', 'shadow-sm');
+        });
+      });
+
+      const submitBtn = document.getElementById('submit-request-btn');
+      if (submitBtn) {
+        submitBtn.addEventListener('click', () => {
+          const label = submitBtn.querySelector('span[data-design-text-token="label-md"]');
+          if (!label) return;
+          const original = label.textContent;
+          label.textContent = 'Request Sent — Opening Chat...';
+          submitBtn.classList.add('bg-online');
+          submitBtn.classList.remove('bg-primary', 'hover:bg-primary-hover');
+          setTimeout(() => {
+            label.textContent = original;
+            submitBtn.classList.remove('bg-online');
+            submitBtn.classList.add('bg-primary', 'hover:bg-primary-hover');
+          }, 1800);
+        });
+      }
+    });
+  </script>
+
+
+</body></html>

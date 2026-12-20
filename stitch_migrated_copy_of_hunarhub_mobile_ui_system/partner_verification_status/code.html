@@ -1,0 +1,196 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Verification Status — HunarHub Partner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+      .pb-safe {
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      .pt-safe {
+        padding-top: env(safe-area-inset-top, 0px);
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#111827',
+            'primary-hover': '#1F2937',
+            'on-primary': '#FFFFFF',
+            secondary: '#D97706',
+            'secondary-deep': '#92400E',
+            'secondary-warm': '#F59E0B',
+            'secondary-tint': '#FEF3C7',
+            surface: '#F8F9FA',
+            'surface-container-lowest': '#FFFFFF',
+            'surface-container-low': '#F3F4F6',
+            'on-surface': '#111827',
+            'on-surface-variant': '#4B5563',
+            outline: '#6B7280',
+            'border-subtle': '#E5E7EB',
+            'success-bg': '#DCFCE7',
+            'success-text': '#166534',
+            'success-solid': '#16A34A',
+          },
+          fontFamily: {
+            headline: ['"Plus Jakarta Sans"', 'sans-serif'],
+            title: ['"Plus Jakarta Sans"', 'sans-serif'],
+            body: ['"Inter"', 'sans-serif'],
+            label: ['"Inter"', 'sans-serif'],
+          },
+          fontSize: {
+            'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.015em', fontWeight: '700' }],
+            'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '700' }],
+            'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '19px', fontWeight: '400' }],
+            'label-md': ['13px', { lineHeight: '18px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased">
+  <div class="min-h-[884px] flex flex-col bg-surface max-w-md mx-auto relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-40 pt-safe bg-surface/90 backdrop-blur-xl border-b border-border-subtle/70">
+      <div class="h-14 px-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-secondary-warm"></span>
+          <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">
+            HunarHub Partner
+          </span>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-secondary-tint text-secondary-deep font-label text-label-sm" data-design-text-token="label-sm">
+          In Review
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-4 py-6 grid gap-5 content-center">
+
+      <!-- Center Status Card -->
+      <section aria-label="Verification status" class="bg-surface-container-lowest rounded-2xl border border-border-subtle p-6 shadow-[0_6px_24px_rgba(17,24,39,0.05)] grid gap-4 text-center justify-items-center">
+        <!-- Large Warm Gold Clock/Shield Icon -->
+        <div class="w-20 h-20 rounded-full bg-secondary-tint flex items-center justify-center ring-8 ring-secondary-tint/40">
+          <div class="relative flex items-center justify-center">
+            <span class="material-symbols-outlined text-[42px] text-secondary-warm" style="font-variation-settings: &#39;FILL&#39; 1;">verified_user</span>
+            <span class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-sm">
+              <span class="material-symbols-outlined text-[18px] text-secondary" style="font-variation-settings: &#39;FILL&#39; 1;">schedule</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="grid gap-2 max-w-prose">
+          <h1 class="font-headline text-headline-sm text-on-surface text-balance" data-design-text-token="headline-sm">
+            Profile Under Admin Review
+          </h1>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Our team is verifying your ID and skill details. You will be notified once your Verified Partner badge is active.
+          </p>
+        </div>
+      </section>
+
+      <!-- Vertical Progress Stepper -->
+      <section aria-label="Verification steps" class="bg-surface-container-lowest rounded-2xl border border-border-subtle p-5 shadow-[0_2px_12px_rgba(17,24,39,0.03)] grid gap-0">
+        <!-- Step 1 -->
+        <div class="flex items-start gap-3.5">
+          <div class="flex flex-col items-center shrink-0">
+            <span class="material-symbols-outlined text-[24px] text-success-solid" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+            <span class="w-0.5 h-8 bg-success-solid/40 my-1 rounded-full"></span>
+          </div>
+          <div class="pt-0.5 grid gap-0.5">
+            <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+              Account &amp; Phone Verified
+            </p>
+            <p class="font-label text-label-sm text-success-text" data-design-text-token="label-sm">
+              Completed
+            </p>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="flex items-start gap-3.5">
+          <div class="flex flex-col items-center shrink-0">
+            <span class="material-symbols-outlined text-[24px] text-success-solid" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+            <span class="w-0.5 h-8 bg-secondary-warm/50 my-1 rounded-full"></span>
+          </div>
+          <div class="pt-0.5 grid gap-0.5">
+            <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+              Skill &amp; ID Proof Uploaded
+            </p>
+            <p class="font-label text-label-sm text-success-text" data-design-text-token="label-sm">
+              Aadhaar &amp; Plumber profile received
+            </p>
+          </div>
+        </div>
+
+        <!-- Step 3 (Gold Pulsing Dot) -->
+        <div class="flex items-start gap-3.5">
+          <div class="w-6 h-6 flex items-center justify-center shrink-0 mt-0.5">
+            <span class="relative flex h-3.5 w-3.5">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-warm opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-secondary-warm ring-4 ring-secondary-tint"></span>
+            </span>
+          </div>
+          <div class="grid gap-0.5">
+            <p class="font-label text-label-md text-on-surface text-pretty" data-design-text-token="label-md">
+              Admin Approval &amp; Skill Level Tagging (In Progress)
+            </p>
+            <p class="font-label text-label-sm text-secondary-deep" data-design-text-token="label-sm">
+              Usually takes 2–4 hours
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Action -->
+    <footer class="sticky bottom-0 z-50 pb-safe bg-surface-container-lowest/95 backdrop-blur-xl border-t border-border-subtle">
+      <div class="px-4 py-3.5">
+        <button type="button" class="w-full h-12 px-5 rounded-xl border border-primary/30 bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label text-label-md flex items-center justify-center gap-2 active:scale-[0.99] transition-all">
+          <span class="material-symbols-outlined text-[18px]">edit</span>
+          <span data-design-text-token="label-md">Edit Submitted Profile</span>
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>

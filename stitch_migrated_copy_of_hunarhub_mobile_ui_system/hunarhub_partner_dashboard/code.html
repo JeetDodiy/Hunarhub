@@ -1,0 +1,274 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Partner Dashboard — HunarHub Partner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+      .pb-safe {
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      .pt-safe {
+        padding-top: env(safe-area-inset-top, 0px);
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#111827',
+            'primary-hover': '#1F2937',
+            'on-primary': '#FFFFFF',
+            secondary: '#D97706',
+            'secondary-deep': '#92400E',
+            'secondary-warm': '#F59E0B',
+            'secondary-tint': '#FEF3C7',
+            surface: '#F8F9FA',
+            'surface-container-lowest': '#FFFFFF',
+            'surface-container-low': '#F3F4F6',
+            'on-surface': '#111827',
+            'on-surface-variant': '#4B5563',
+            outline: '#6B7280',
+            'border-subtle': '#E5E7EB',
+            verified: '#38BDF8',
+            online: '#16A34A',
+          },
+          fontFamily: {
+            headline: ['"Plus Jakarta Sans"', 'sans-serif'],
+            title: ['"Plus Jakarta Sans"', 'sans-serif'],
+            body: ['"Inter"', 'sans-serif'],
+            label: ['"Inter"', 'sans-serif'],
+          },
+          fontSize: {
+            'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.015em', fontWeight: '700' }],
+            'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '700' }],
+            'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '19px', fontWeight: '400' }],
+            'label-md': ['13px', { lineHeight: '18px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased">
+  <div class="min-h-[884px] flex flex-col bg-surface max-w-md mx-auto relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 px-4 pt-safe pt-4 pb-5 grid gap-5 content-start">
+
+      <!-- Top Hero Card (Dark Obsidian #111827 Gradient, 22px radius) -->
+      <section aria-label="Partner overview" class="rounded-3xl bg-gradient-to-br from-primary to-primary-hover text-on-primary p-5 shadow-[0_12px_32px_rgba(17,24,39,0.22)] grid gap-4">
+        <!-- Greeting + Verified + Expert Tag -->
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-full overflow-hidden ring-2 ring-secondary-warm/60 shrink-0 bg-primary-hover">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDboedwr3jnEaNjsjTRqGNMshaAw4CruuRGx236hUcEDucsSsBUZHheJuy9KY0bV_jYkxPJgTT7MrDO_da0Vt5ezXqzVxLJOtu5cT5J9YHlmcBlDtXZGDYMHr2w4GQXJkFyP61CUGevp2wbzQl9haxLspzVQOaRLAXvftBxkluCWaMhq7g-uDB_3ZzKsniudQycPgn0t0tWikqvh6ZjiEUKRoRfJDKNWrXN7oRQ7ubR96BgT90TNlrrp7V9alW0gA" alt="Ramesh Patel" class="w-full h-full object-cover">
+            </div>
+            <div class="grid gap-1 min-w-0">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <h1 class="font-headline text-title-lg text-on-primary truncate" data-design-text-token="title-lg">
+                  Hello, Ramesh Patel
+                </h1>
+                <span class="material-symbols-outlined text-verified text-[18px] shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" title="Verified Partner">verified</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-warm/20 border border-secondary-warm/40 font-label text-label-sm text-secondary-tint">
+                  <span class="material-symbols-outlined text-[13px] text-secondary-warm" style="font-variation-settings: &#39;FILL&#39; 1;">workspace_premium</span>
+                  <span data-design-text-token="label-sm">Expert</span>
+                </span>
+                <span class="font-label text-label-sm text-white/75" data-design-text-token="label-sm">
+                  Plumber • Rajkot
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prominent Availability Toggle Row -->
+        <div class="flex items-center justify-between rounded-2xl bg-white/10 border border-white/10 px-4 py-3">
+          <div class="flex items-center gap-2.5">
+            <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-online"></span>
+            <span class="font-label text-label-md text-on-primary" data-design-text-token="label-md">
+              Available for Jobs
+            </span>
+          </div>
+
+          <button id="availability-toggle" type="button" role="switch" aria-checked="true" aria-label="Toggle availability for jobs" class="w-12 h-7 rounded-full bg-online p-1 flex items-center justify-end transition-colors">
+            <span class="w-5 h-5 rounded-full bg-on-primary shadow-sm"></span>
+          </button>
+        </div>
+
+        <!-- 2-Column Earnings & Stats Grid -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 grid gap-1">
+            <span class="font-label text-label-sm text-white/75" data-design-text-token="label-sm">
+              Today&#39;s Earnings
+            </span>
+            <span class="font-headline text-headline-sm text-secondary-warm tabular-nums" data-design-text-token="headline-sm">
+              ₹1,350
+            </span>
+          </div>
+
+          <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 grid gap-1">
+            <span class="font-label text-label-sm text-white/75" data-design-text-token="label-sm">
+              Completed Jobs
+            </span>
+            <span class="font-headline text-headline-sm text-on-primary tabular-nums" data-design-text-token="headline-sm">
+              3
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Heading: New Job Requests (2) -->
+      <section aria-label="New job requests" class="grid gap-3">
+        <div class="flex items-center justify-between px-0.5">
+          <div class="flex items-center gap-2">
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">
+              New Job Requests
+            </h2>
+            <span class="inline-flex items-center justify-center min-w-[24px] h-6 px-2 rounded-full bg-secondary-tint text-secondary-deep font-label text-label-sm tabular-nums" data-design-text-token="label-sm">
+              2
+            </span>
+          </div>
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">
+            Live feed
+          </span>
+        </div>
+
+        <!-- Incoming Request Preview Card 1 (Primary) -->
+        <article class="bg-surface-container-lowest rounded-2xl border border-border-subtle p-4 shadow-[0_4px_16px_rgba(17,24,39,0.04)] grid gap-3.5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-14 h-14 rounded-xl overflow-hidden bg-surface-container-low border border-border-subtle shrink-0">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDht5MAp7-p2emHnwyvwwl9KGAYw4i1ley4it0MjJBGmiyDSSbNgFSV944rSfKtTTJEAIhcjmzE7_bfrAgZ4Pg4RT7e-BdtpYPqYrz0Y0BeEJuTAfFy4ucsLwKhsvMW9DALNYpPtmncms385vksJZBVwq4E8_joi7vGfIoLQY5oUqOKcgzhXNxEUJJhWFUi9E-Q8Q0FM9NAXCa0MZKM6A6DhFm3V4Xpogjf4uup0ki5XwU-oXuFn0hEEpuirQ" alt="Leaking kitchen sink pipe" class="w-full h-full object-cover">
+              </div>
+              <div class="grid gap-1 min-w-0">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <h3 class="font-label text-label-md text-on-surface truncate" data-design-text-token="label-md">
+                    Jeet Dodiya • 1.8 km away
+                  </h3>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                  Kitchen sink pipe leaking continuously...
+                </p>
+                <div class="flex items-center gap-1.5 text-secondary-deep">
+                  <span class="material-symbols-outlined text-[14px] text-secondary">schedule</span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">
+                    ASAP • University Road
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-[1fr_1.5fr] gap-2.5 pt-1">
+            <button type="button" class="h-10 px-3 rounded-xl border border-border-subtle bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label text-label-md active:scale-95 transition-all">
+              <span data-design-text-token="label-md">Decline</span>
+            </button>
+            <button type="button" class="h-10 px-4 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-label text-label-md shadow-sm active:scale-95 transition-all">
+              <span data-design-text-token="label-md">Open &amp; Quote</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Incoming Request Preview Card 2 (Compact) -->
+        <article class="bg-surface-container-lowest rounded-2xl border border-border-subtle p-3.5 shadow-[0_2px_10px_rgba(17,24,39,0.03)] flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center font-label text-label-sm text-on-surface shrink-0">
+              MS
+            </div>
+            <div class="grid gap-0.5 min-w-0">
+              <h3 class="font-label text-label-md text-on-surface truncate" data-design-text-token="label-md">
+                Meera Shah • 2.5 km away
+              </h3>
+              <p class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">
+                Bathroom mixer tap dripping...
+              </p>
+            </div>
+          </div>
+          <button type="button" class="h-9 px-3.5 rounded-xl bg-surface border border-border-subtle hover:bg-surface-container-low text-on-surface font-label text-label-sm shrink-0 active:scale-95 transition-all">
+            <span data-design-text-token="label-sm">View</span>
+          </button>
+        </article>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav aria-label="Partner navigation" class="sticky bottom-0 z-50 pb-safe bg-surface-container-lowest/95 backdrop-blur-xl border-t border-border-subtle shadow-[0_-4px_20px_rgba(17,24,39,0.06)]">
+      <div class="grid grid-cols-3 h-16 px-2">
+        <a href="#" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 text-primary">
+          <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">dashboard</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Dashboard</span>
+        </a>
+        <a href="#" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors">
+          <span class="material-symbols-outlined text-[24px]">work_outline</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">My Jobs</span>
+        </a>
+        <a href="#" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors">
+          <span class="material-symbols-outlined text-[24px]">person_outline</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Profile</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const toggle = document.getElementById('availability-toggle');
+      const dot = document.getElementById('status-dot');
+      if (toggle && dot) {
+        toggle.addEventListener('click', () => {
+          const isActive = toggle.getAttribute('aria-checked') === 'true';
+          toggle.setAttribute('aria-checked', String(!isActive));
+          if (isActive) {
+            toggle.classList.remove('bg-online', 'justify-end');
+            toggle.classList.add('bg-white/25', 'justify-start');
+            dot.classList.remove('bg-online');
+            dot.classList.add('bg-white/50');
+          } else {
+            toggle.classList.add('bg-online', 'justify-end');
+            toggle.classList.remove('bg-white/25', 'justify-start');
+            dot.classList.add('bg-online');
+            dot.classList.remove('bg-white/50');
+          }
+        });
+      }
+    });
+  </script>
+
+
+</body></html>

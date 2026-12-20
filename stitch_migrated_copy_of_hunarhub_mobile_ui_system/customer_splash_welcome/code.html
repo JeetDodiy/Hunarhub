@@ -1,0 +1,178 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
+<title>HunarHub - Welcome</title>
+<!-- Tailwind CSS CDN with forms & container queries plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<!-- Custom Configuration for Tailwind -->
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#111827',
+            midnight: '#0B0F17',
+            gold: {
+              300: '#FDE68A',
+              400: '#FBBF24',
+              500: '#F59E0B',
+              600: '#D97706',
+              700: '#B45309',
+            }
+          }
+        }
+      }
+    }
+  </script>
+<!-- BEGIN: Custom Styles -->
+<style data-purpose="custom-glass-and-glow">
+    /* Subtle radial gold aura behind brand artwork */
+    .brand-glow {
+      background: radial-gradient(circle, rgba(217, 119, 6, 0.22) 0%, rgba(245, 158, 11, 0.08) 45%, rgba(11, 15, 23, 0) 75%);
+      filter: blur(48px);
+    }
+    
+    /* Subtle outer glow effect for circular brand emblem */
+    .logo-halo {
+      filter: drop-shadow(0 0 24px rgba(245, 158, 11, 0.28));
+    }
+
+    /* iOS smooth tap highlight removal */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+<!-- END: Custom Styles -->
+</head>
+<body class="bg-black flex items-center justify-center min-h-[884px] p-0 sm:p-4 selection:bg-amber-500/30 selection:text-amber-200" data-stitch-vh="min-h-[884px]===min-h-screen">
+<!-- BEGIN: Mobile Device Frame (390px x 844px standard iOS resolution) -->
+<main class="relative w-full max-w-[390px] h-[844px] max-h-[884px] overflow-hidden bg-gradient-to-b from-obsidian via-[#0F141F] to-midnight text-white flex flex-col justify-between shadow-2xl sm:rounded-[44px] border border-white/5" data-purpose="mobile-viewport-container" id="app-container" data-stitch-vh="max-h-[884px]===max-h-screen">
+<!-- Ambient Gold Backlight Aura -->
+<div aria-hidden="true" class="pointer-events-none absolute top-28 left-1/2 -translate-x-1/2 w-80 h-80 brand-glow z-0"></div>
+<!-- BEGIN: iOS Status Bar -->
+<header class="relative z-20 w-full px-7 pt-3.5 pb-2 flex items-center justify-between text-white/90 select-none text-xs font-semibold tracking-tight" data-purpose="ios-status-bar">
+<!-- Clock Time -->
+<span class="text-[15px] font-bold tracking-tight">9:41</span>
+<!-- System Icons: Cellular, WiFi, Battery -->
+<div class="flex items-center space-x-2 text-[14px]">
+<!-- Signal Strength -->
+<svg class="w-4 h-3.5 fill-current" viewBox="0 0 17 12">
+<rect height="3.5" rx="0.7" width="2.6" x="0" y="8.5"></rect>
+<rect height="6" rx="0.7" width="2.6" x="4.2" y="6"></rect>
+<rect height="8.8" rx="0.7" width="2.6" x="8.5" y="3.2"></rect>
+<rect height="11.5" rx="0.7" width="2.6" x="12.8" y="0.5"></rect>
+</svg>
+<!-- Wi-Fi Icon -->
+<svg class="w-4 h-3.5 fill-current" viewBox="0 0 24 24">
+<path d="M12 4C7.3 4 3.08 5.8 0 8.74L2.45 11.2C4.98 8.78 8.33 7.28 12 7.28C15.67 7.28 19.02 8.78 21.55 11.2L24 8.74C20.92 5.8 16.7 4 12 4ZM12 9.5C8.82 9.5 5.96 10.74 3.86 12.78L6.31 15.24C7.8 13.8 9.8 12.89 12 12.89C14.2 12.89 16.2 13.8 17.69 15.24L20.14 12.78C18.04 10.74 15.18 9.5 12 9.5ZM12 15C10.35 15 8.87 15.68 7.78 16.77L12 21L16.22 16.77C15.13 15.68 13.65 15 12 15Z"></path>
+</svg>
+<!-- Battery Indicator -->
+<div class="flex items-center space-x-0.5">
+<div class="w-6 h-3 rounded-[3.5px] border border-white/70 p-0.5 flex items-center">
+<div class="h-full w-full bg-white rounded-[1.5px]"></div>
+</div>
+<div class="w-0.5 h-1.5 bg-white/70 rounded-r-sm"></div>
+</div>
+</div>
+</header>
+<!-- END: iOS Status Bar -->
+<!-- BEGIN: Brand Showcase Centerpiece -->
+<section class="relative z-10 flex-1 flex flex-col items-center justify-center px-6 pt-2 pb-6 text-center select-none" data-purpose="brand-centerpiece-section">
+<!-- Circular Logo Container -->
+<div class="relative w-52 h-44 sm:w-56 sm:h-48 flex items-center justify-center">
+<img alt="HunarHub Brand Emblem" class="w-full h-full object-contain logo-halo transform transition-transform duration-500 hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAedCoU3UBrO9esG2HLpZQ8Ir4VPwpfF-I5x2_x_eqK9mFN-SmvE5_gc81AhT3zpMpWm6cjoHgqDyghsBC88eTM1zDghJkHU64j691Da2fKd1H6x3m5ryTCAxm1FqqcqExFPTFjit8HALeXkrGjNjnfJISgsNRk3zaDL11bQBcjkb1WSWlzdtScjdmwqGJswcmFKj2PNqgvjm2lHyQk177xtGRkb05TNTvVjohBsxS2psTjQQwUbtUTFQ">
+</div>
+<!-- Hyperlocal Home Services Pill Badge -->
+<div class="mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-amber-500/25 backdrop-blur-md shadow-sm" data-purpose="category-pill-badge">
+<span class="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 animate-pulse"></span>
+<span class="text-[11.5px] font-semibold tracking-wider text-amber-200/90 uppercase">
+          Hyperlocal Home Services
+        </span>
+</div>
+</section>
+<!-- END: Brand Showcase Centerpiece -->
+<!-- BEGIN: Bottom Welcome & Onboarding Card -->
+<section class="relative z-20 bg-gradient-to-b from-[#161D2A]/90 via-[#101520]/95 to-[#0A0D14]/98 backdrop-blur-2xl rounded-t-[32px] border-t border-x border-white/10 px-6 pt-6 pb-4 shadow-[0_-12px_32px_rgba(0,0,0,0.55)] flex flex-col" data-purpose="bottom-onboarding-card">
+<!-- Decorative Swipe Notch Indicator -->
+<div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-4"></div>
+<!-- Quality Tag Pill -->
+<div class="flex items-center mb-3">
+<span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest text-amber-400 bg-amber-500/10 border border-amber-400/25 px-2.5 py-1 rounded-md">
+<svg class="w-3 h-3 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+<path clip-rule="evenodd" d="M16.403 12.652a3 3 0 000-5.304 3 3 0 00-3.75-3.751 3 3 0 00-5.305 0 3 3 0 00-3.751 3.75 3 3 0 000 5.305 3 3 0 003.75 3.751 3 3 0 005.305 0 3 3 0 003.751-3.75zm-2.546-4.46a.75.75 0 00-1.214-.883l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" fill-rule="evenodd"></path>
+</svg>
+          100% Verified Experts
+        </span>
+</div>
+<!-- Bold High-Impact Headline -->
+<h1 class="text-[28px] font-extrabold text-white tracking-tight leading-[1.2] mb-2.5">
+        Skilled Hands.<br>Trusted Work.
+      </h1>
+<!-- Supporting Descriptive Subtext -->
+<p class="text-[13.5px] leading-relaxed text-gray-400 font-normal mb-4">
+        Find verified plumbers, electricians, and local pros in your city with upfront price quotes.
+      </p>
+<!-- Trust Metrics & Feature Bullets -->
+<div class="flex items-center justify-between py-2.5 px-3 rounded-xl bg-white/[0.03] border border-white/5 mb-5 text-[11.5px] font-medium text-gray-300" data-purpose="trust-badges-row">
+<div class="flex items-center gap-1.5">
+<span class="text-amber-400">⚡</span>
+<span>15-Min Arrival</span>
+</div>
+<span class="text-white/15">•</span>
+<div class="flex items-center gap-1.5">
+<span class="text-amber-400">🛡️</span>
+<span>Upfront Quotes</span>
+</div>
+<span class="text-white/15">•</span>
+<div class="flex items-center gap-1.5">
+<span class="text-amber-400">⭐</span>
+<span>4.8+ Rated</span>
+</div>
+</div>
+<!-- Primary Action CTA Button -->
+<button class="w-full py-3.5 px-5 rounded-[14px] bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 text-gray-950 font-bold text-[15px] flex items-center justify-center gap-2 shadow-[0_4px_18px_rgba(245,158,11,0.38)] active:scale-[0.98] transition-all duration-150 hover:brightness-105" data-purpose="primary-get-started-button" id="btn-get-started" type="button">
+<span>Get Started</span>
+<svg class="w-4 h-4 text-gray-950 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<!-- Secondary Login Option -->
+<div class="mt-3.5 text-center">
+<p class="text-xs text-gray-400">
+          Already have an account? 
+          <a class="font-semibold text-amber-400 hover:text-amber-300 active:text-amber-500 transition-colors ml-1 inline-flex items-center" href="#login">
+            Log In
+          </a>
+</p>
+</div>
+<!-- iOS Home Indicator Notch -->
+<footer class="w-full pt-4 pb-1 flex justify-center" data-purpose="ios-home-bar">
+<div class="w-32 h-1 bg-white/30 rounded-full"></div>
+</footer>
+</section>
+<!-- END: Bottom Welcome & Onboarding Card -->
+</main>
+<!-- END: Mobile Device Frame -->
+<!-- BEGIN: Interactive Touch Handlers -->
+<script data-purpose="micro-interactions">
+    // Add lightweight tactile active response for mobile interaction
+    const getStartedBtn = document.getElementById('btn-get-started');
+    if (getStartedBtn) {
+      getStartedBtn.addEventListener('click', () => {
+        // Visual touch feedback indication
+        getStartedBtn.classList.add('opacity-90');
+        setTimeout(() => {
+          getStartedBtn.classList.remove('opacity-90');
+        }, 150);
+      });
+    }
+  </script>
+<!-- END: Interactive Touch Handlers -->
+</body></html>
