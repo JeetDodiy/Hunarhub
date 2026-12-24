@@ -482,6 +482,7 @@ class _LoginScreenState extends State<LoginScreen> {
           isLoading: false,
           onTap: () => _switchMode(_AuthMode.register),
         ),
+
         const SizedBox(height: 14),
         Center(
           child: Row(
