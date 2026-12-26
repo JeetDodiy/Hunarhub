@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../core/network/api_client.dart';
 import '../../core/theme/app_theme.dart';
-import '../auth/login_screen.dart';
+import '../auth/splash_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -43,11 +44,15 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _fetchWorkers() async {
     setState(() => _isLoading = true);
     try {
-      final res = await _dio.get('/workers/', queryParameters: {
-        'city': _city,
-        if (_selectedCategory != 'All') 'category': _selectedCategory,
-        if (_searchController.text.trim().isNotEmpty) 'search': _searchController.text.trim(),
-      });
+      final res = await _dio.get(
+        '/workers/',
+        queryParameters: {
+          'city': _city,
+          if (_selectedCategory != 'All') 'category': _selectedCategory,
+          if (_searchController.text.trim().isNotEmpty)
+            'search': _searchController.text.trim(),
+        },
+      );
       setState(() => _workers = res.data);
     } catch (e) {
       if (mounted) {
@@ -64,12 +69,18 @@ class _HomeScreenState extends State<HomeScreen> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
     if (!mounted) return;
-    Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginScreen()));
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const SplashScreen()),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final allCategories = ['All', ..._categories.map((c) => c['name'].toString())];
+    final allCategories = [
+      'All',
+      ..._categories.map((c) => c['name'].toString()),
+    ];
 
     return Scaffold(
       appBar: AppBar(
@@ -77,7 +88,10 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             const Icon(Icons.location_on, color: AppColors.richGold, size: 20),
             const SizedBox(width: 6),
-            Text(_city, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+            Text(
+              _city,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+            ),
           ],
         ),
         actions: [
@@ -98,9 +112,15 @@ class _HomeScreenState extends State<HomeScreen> {
               onSubmitted: (_) => _fetchWorkers(),
               decoration: InputDecoration(
                 hintText: 'Search plumber, electrician, AC repair...',
-                prefixIcon: const Icon(Icons.search, color: AppColors.mutedSlate),
+                prefixIcon: const Icon(
+                  Icons.search,
+                  color: AppColors.mutedSlate,
+                ),
                 suffixIcon: IconButton(
-                  icon: const Icon(Icons.arrow_forward, color: AppColors.obsidian),
+                  icon: const Icon(
+                    Icons.arrow_forward,
+                    color: AppColors.obsidian,
+                  ),
                   onPressed: _fetchWorkers,
                 ),
               ),
@@ -125,7 +145,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     selectedColor: AppColors.obsidian,
                     backgroundColor: AppColors.pureWhite,
                     labelStyle: TextStyle(
-                      color: isSelected ? AppColors.pureWhite : AppColors.obsidian,
+                      color: isSelected
+                          ? AppColors.pureWhite
+                          : AppColors.obsidian,
                       fontWeight: FontWeight.w600,
                     ),
                     shape: RoundedRectangleBorder(
@@ -140,7 +162,9 @@ class _HomeScreenState extends State<HomeScreen> {
             if (_isLoading)
               const Padding(
                 padding: EdgeInsets.only(top: 48),
-                child: Center(child: CircularProgressIndicator(color: AppColors.obsidian)),
+                child: Center(
+                  child: CircularProgressIndicator(color: AppColors.obsidian),
+                ),
               )
             else if (_workers.isEmpty)
               const Padding(
@@ -162,7 +186,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildWorkerCard(Map<String, dynamic> worker) {
     final user = worker['user'] as Map<String, dynamic>;
-    final skillLevel = (worker['skill_level'] ?? 'beginner').toString().toUpperCase();
+    final skillLevel = (worker['skill_level'] ?? 'beginner')
+        .toString()
+        .toUpperCase();
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -178,7 +204,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   backgroundColor: AppColors.obsidian,
                   child: Text(
                     (user['full_name'] ?? 'W')[0].toUpperCase(),
-                    style: const TextStyle(color: AppColors.warmGold, fontWeight: FontWeight.bold, fontSize: 20),
+                    style: const TextStyle(
+                      color: AppColors.warmGold,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 20,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -190,22 +220,35 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           Text(
                             user['full_name'] ?? 'Worker',
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                            ),
                           ),
                           const SizedBox(width: 4),
-                          const Icon(Icons.verified, color: Colors.blue, size: 18),
+                          const Icon(
+                            Icons.verified,
+                            color: Colors.blue,
+                            size: 18,
+                          ),
                         ],
                       ),
                       const SizedBox(height: 2),
                       Text(
                         '${worker['category_name']} • ${worker['experience_years']} yrs exp',
-                        style: const TextStyle(color: AppColors.mutedSlate, fontSize: 13),
+                        style: const TextStyle(
+                          color: AppColors.mutedSlate,
+                          fontSize: 13,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.softGold,
                     borderRadius: BorderRadius.circular(20),
@@ -228,7 +271,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 onPressed: () {
                   // Next vertical slice: Navigate to WorkerProfile & CreateRequest screen
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Selected ${user['full_name']} (${worker['category_name']})')),
+                    SnackBar(
+                      content: Text(
+                        'Selected ${user['full_name']} (${worker['category_name']})',
+                      ),
+                    ),
                   );
                 },
                 child: const Text('View & Book'),
