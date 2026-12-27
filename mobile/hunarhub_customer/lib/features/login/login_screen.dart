@@ -5,10 +5,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/network/api_client.dart';
+import '../../core/theme/app_theme.dart';
 import '../home/home_screen.dart';
 import 'forgot_password_screen.dart';
 import 'signup_card.dart';
 
+/// HunarHub Customer Login & Sign Up screen with 3D flip card animation,
+/// styled strictly with `design_system.md` tokens (`AppColors`, `AppSpacing`,
+/// `AppRadii`, `AppMotion`).
 class LoginScreen extends StatefulWidget {
   final bool initialSignup;
   const LoginScreen({super.key, this.initialSignup = false});
@@ -19,22 +23,6 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen>
     with SingleTickerProviderStateMixin {
-  // Urban Monochrome & Gold palette matching the HunarHub Login design
-  static const Color _bgTop = Color(0xFF111827);
-  static const Color _bgMid = Color(0xFF0E131F);
-  static const Color _bgBottom = Color(0xFF0B0F17);
-  static const Color _cardBg = Color(0xFF151B28);
-  static const Color _cardBorder = Color(0x14FFFFFF);
-  static const Color _inputFill = Color(0xFF1E2534);
-  static const Color _inputBorder = Color(0xFF2A3346);
-  static const Color _labelColor = Color(0xFFCBD5E1);
-  static const Color _hintColor = Color(0xFF64748B);
-  static const Color _textPrimary = Color(0xFFF8FAFC);
-  static const Color _textSecondary = Color(0xFF94A3B8);
-  static const Color _goldBright = Color(0xFFFBBF24);
-  static const Color _goldWarm = Color(0xFFF59E0B);
-  static const Color _errorRed = Color(0xFFEF4444);
-
   final _loginFormKey = GlobalKey<FormState>();
   final _identifierController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -231,13 +219,13 @@ class _LoginScreenState extends State<LoginScreen>
   void _openForgotPassword() {
     Navigator.of(context).push(
       PageRouteBuilder<void>(
-        transitionDuration: const Duration(milliseconds: 300),
+        transitionDuration: AppMotion.standard,
         pageBuilder: (context, animation, secondaryAnimation) =>
             const ForgotPasswordScreen(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           final curved = CurvedAnimation(
             parent: animation,
-            curve: Curves.easeOutCubic,
+            curve: AppMotion.standardCurve,
           );
           return FadeTransition(
             opacity: curved,
@@ -256,8 +244,10 @@ class _LoginScreenState extends State<LoginScreen>
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Scaffold(
-      backgroundColor: _bgBottom,
+      backgroundColor: AppColors.background,
       body: Container(
         width: double.infinity,
         height: double.infinity,
@@ -265,14 +255,18 @@ class _LoginScreenState extends State<LoginScreen>
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [_bgTop, _bgMid, _bgBottom],
+            colors: [
+              AppColors.primary,
+              AppColors.surfaceDim,
+              AppColors.background,
+            ],
           ),
         ),
         child: Stack(
           children: [
             // Soft amber radial glow behind the circular logo
             Positioned(
-              top: 12,
+              top: AppSpacing.md,
               left: 0,
               right: 0,
               child: IgnorePointer(
@@ -284,8 +278,8 @@ class _LoginScreenState extends State<LoginScreen>
                       shape: BoxShape.circle,
                       gradient: RadialGradient(
                         colors: [
-                          _goldWarm.withValues(alpha: 0.24),
-                          _goldWarm.withValues(alpha: 0.07),
+                          AppColors.accent.withValues(alpha: 0.24),
+                          AppColors.secondary.withValues(alpha: 0.10),
                           Colors.transparent,
                         ],
                         stops: const [0.0, 0.45, 0.82],
@@ -299,21 +293,21 @@ class _LoginScreenState extends State<LoginScreen>
               child: Center(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 28,
+                    horizontal: AppSpacing.screenMargin,
+                    vertical: AppSpacing.lg,
                   ),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 400),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        _buildBrandHeader(),
-                        const SizedBox(height: 22),
-                        _buildTitleSection(),
-                        const SizedBox(height: 30),
-                        _buildFlippingAuthCard(),
-                        const SizedBox(height: 28),
-                        _buildFooterToggle(),
+                        _buildBrandHeader(textTheme),
+                        const SizedBox(height: AppSpacing.lg),
+                        _buildTitleSection(textTheme),
+                        const SizedBox(height: AppSpacing.xl),
+                        _buildFlippingAuthCard(textTheme),
+                        const SizedBox(height: AppSpacing.lg),
+                        _buildFooterToggle(textTheme),
                       ],
                     ),
                   ),
@@ -326,7 +320,7 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
-  Widget _buildBrandHeader() {
+  Widget _buildBrandHeader(TextTheme textTheme) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -337,19 +331,19 @@ class _LoginScreenState extends State<LoginScreen>
             height: 92,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.black,
+              color: AppColors.primary,
               border: Border.all(
-                color: _goldWarm.withValues(alpha: 0.55),
+                color: AppColors.accent.withValues(alpha: 0.55),
                 width: 1.5,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: _goldWarm.withValues(alpha: 0.30),
+                  color: AppColors.accent.withValues(alpha: 0.28),
                   blurRadius: 30,
                   spreadRadius: 1,
                 ),
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.55),
+                  color: AppColors.primary.withValues(alpha: 0.60),
                   blurRadius: 18,
                   offset: const Offset(0, 8),
                 ),
@@ -366,22 +360,22 @@ class _LoginScreenState extends State<LoginScreen>
             ),
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.sm + 4),
         RichText(
-          text: const TextSpan(
-            style: TextStyle(
+          text: TextSpan(
+            style: textTheme.titleLarge?.copyWith(
               fontSize: 17,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.2,
             ),
-            children: [
+            children: const [
               TextSpan(
                 text: 'Hunar',
-                style: TextStyle(color: _textPrimary),
+                style: TextStyle(color: AppColors.textPrimary),
               ),
               TextSpan(
                 text: 'Hub',
-                style: TextStyle(color: _goldWarm),
+                style: TextStyle(color: AppColors.accent),
               ),
             ],
           ),
@@ -390,9 +384,9 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
-  Widget _buildTitleSection() {
+  Widget _buildTitleSection(TextTheme textTheme) {
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 280),
+      duration: AppMotion.standard,
       switchInCurve: Curves.easeOutCubic,
       switchOutCurve: Curves.easeInCubic,
       child: Column(
@@ -402,30 +396,28 @@ class _LoginScreenState extends State<LoginScreen>
           Text(
             _isSignup ? 'Create Account' : 'Welcome Back',
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w800,
-              color: _textPrimary,
+            style: textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.w700,
               letterSpacing: -0.5,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.xs + 2),
           Text(
             _isSignup
                 ? 'Join HunarHub to book trusted pros near you'
                 : 'Sign in to book verified local professionals',
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13.5, color: _textSecondary),
+            style: textTheme.bodyMedium?.copyWith(fontSize: 13.5),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildFlippingAuthCard() {
+  Widget _buildFlippingAuthCard(TextTheme textTheme) {
     return AnimatedSize(
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeInOutCubic,
+      duration: AppMotion.standard,
+      curve: AppMotion.standardCurve,
       alignment: Alignment.topCenter,
       child: AnimatedBuilder(
         animation: _flipAnimation,
@@ -459,7 +451,7 @@ class _LoginScreenState extends State<LoginScreen>
                             errorMessage: _signupError,
                           ),
                         )
-                      : _buildLoginCard(),
+                      : _buildLoginCard(textTheme),
                 ),
               ),
             ),
@@ -469,17 +461,17 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
-  Widget _buildLoginCard() {
+  Widget _buildLoginCard(TextTheme textTheme) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: _cardBg,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: _cardBorder),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadii.xl),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.40),
+            color: AppColors.primary.withValues(alpha: 0.45),
             blurRadius: 28,
             offset: const Offset(0, 14),
           ),
@@ -492,87 +484,88 @@ class _LoginScreenState extends State<LoginScreen>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (_loginError != null) ...[
-              _buildErrorBanner(_loginError!),
-              const SizedBox(height: 16),
+              _buildErrorBanner(textTheme, _loginError!),
+              const SizedBox(height: AppSpacing.md),
             ],
-            const Text(
+            Text(
               'Username or Phone',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: _labelColor,
+              style: textTheme.labelMedium?.copyWith(
+                color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             TextFormField(
               controller: _identifierController,
               textInputAction: TextInputAction.next,
-              style: const TextStyle(
-                color: _textPrimary,
-                fontSize: 14.5,
+              style: textTheme.bodyMedium?.copyWith(
+                color: AppColors.textPrimary,
                 fontWeight: FontWeight.w500,
               ),
-              cursorColor: _goldWarm,
+              cursorColor: AppColors.accent,
               validator: (val) {
                 if (val == null || val.trim().isEmpty) {
                   return 'Please enter your username or phone';
                 }
                 return null;
               },
-              decoration: _inputDecoration(
-                hint: '+91 98765 43210',
-                prefixIcon: Icons.person_outline_rounded,
+              decoration: const InputDecoration(
+                hintText: '+91 98765 43210',
+                prefixIcon: Icon(
+                  Icons.person_outline_rounded,
+                  size: 19,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: AppSpacing.md),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Password',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: _labelColor,
+                  style: textTheme.labelMedium?.copyWith(
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 GestureDetector(
                   onTap: _openForgotPassword,
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 2),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
                     child: Text(
                       'Forgot?',
-                      style: TextStyle(
+                      style: textTheme.labelLarge?.copyWith(
                         fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: _goldWarm,
+                        color: AppColors.accent,
                       ),
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             TextFormField(
               controller: _passwordController,
               obscureText: _obscurePassword,
               textInputAction: TextInputAction.done,
               onFieldSubmitted: (_) => _submitLogin(),
-              style: const TextStyle(
-                color: _textPrimary,
-                fontSize: 14.5,
+              style: textTheme.bodyMedium?.copyWith(
+                color: AppColors.textPrimary,
                 fontWeight: FontWeight.w500,
               ),
-              cursorColor: _goldWarm,
+              cursorColor: AppColors.accent,
               validator: (val) {
                 if (val == null || val.isEmpty) {
                   return 'Please enter your password';
                 }
                 return null;
               },
-              decoration: _inputDecoration(
-                hint: '••••••••',
-                prefixIcon: Icons.lock_outline_rounded,
+              decoration: InputDecoration(
+                hintText: '••••••••',
+                prefixIcon: const Icon(
+                  Icons.lock_outline_rounded,
+                  size: 19,
+                  color: AppColors.textSecondary,
+                ),
                 suffixIcon: IconButton(
                   onPressed: () =>
                       setState(() => _obscurePassword = !_obscurePassword),
@@ -581,25 +574,28 @@ class _LoginScreenState extends State<LoginScreen>
                         ? Icons.visibility_outlined
                         : Icons.visibility_off_outlined,
                     size: 19,
-                    color: _textSecondary,
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.lg),
             Container(
               width: double.infinity,
               height: 50,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                gradient: const LinearGradient(
-                  colors: [_goldBright, _goldWarm],
+                borderRadius: BorderRadius.circular(AppRadii.xl),
+                gradient: LinearGradient(
+                  colors: [
+                    AppColors.accent,
+                    Color.lerp(AppColors.accent, AppColors.secondary, 0.25)!,
+                  ],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: _goldWarm.withValues(alpha: 0.28),
+                    color: AppColors.accent.withValues(alpha: 0.28),
                     blurRadius: 18,
                     offset: const Offset(0, 6),
                   ),
@@ -609,7 +605,7 @@ class _LoginScreenState extends State<LoginScreen>
                 color: Colors.transparent,
                 child: InkWell(
                   onTap: _isLoading ? null : _submitLogin,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadii.xl),
                   child: Center(
                     child: _isLoading
                         ? const SizedBox(
@@ -618,26 +614,26 @@ class _LoginScreenState extends State<LoginScreen>
                             child: CircularProgressIndicator(
                               strokeWidth: 2.4,
                               valueColor: AlwaysStoppedAnimation<Color>(
-                                Color(0xFF0F141F),
+                                AppColors.primary,
                               ),
                             ),
                           )
-                        : const Row(
+                        : Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
                                 'Sign In',
-                                style: TextStyle(
+                                style: textTheme.labelLarge?.copyWith(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF0F141F),
+                                  color: AppColors.primary,
                                 ),
                               ),
-                              SizedBox(width: 8),
-                              Icon(
+                              const SizedBox(width: AppSpacing.sm),
+                              const Icon(
                                 Icons.arrow_forward_rounded,
                                 size: 18,
-                                color: Color(0xFF0F141F),
+                                color: AppColors.primary,
                               ),
                             ],
                           ),
@@ -651,30 +647,32 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
-  Widget _buildFooterToggle() {
+  Widget _buildFooterToggle(TextTheme textTheme) {
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 240),
+      duration: AppMotion.fast,
       child: Row(
         key: ValueKey(_isSignup ? 'footer_signup' : 'footer_login'),
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             _isSignup ? 'Already have an account?' : "Don't have an account?",
-            style: const TextStyle(fontSize: 13.5, color: _textSecondary),
+            style: textTheme.bodyMedium?.copyWith(fontSize: 13.5),
           ),
           TextButton(
             onPressed: _toggleAuthCard,
             style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xs + 2,
+                vertical: AppSpacing.xs,
+              ),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
             child: Text(
               _isSignup ? 'Sign In' : 'Sign Up',
-              style: const TextStyle(
+              style: textTheme.labelLarge?.copyWith(
                 fontSize: 13.5,
-                fontWeight: FontWeight.w700,
-                color: _goldWarm,
+                color: AppColors.accent,
               ),
             ),
           ),
@@ -683,14 +681,17 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
-  Widget _buildErrorBanner(String message) {
+  Widget _buildErrorBanner(TextTheme textTheme, String message) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md - 4,
+        vertical: AppSpacing.sm + 2,
+      ),
       decoration: BoxDecoration(
-        color: _errorRed.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: _errorRed.withValues(alpha: 0.45)),
+        color: AppColors.error.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+        border: Border.all(color: AppColors.error.withValues(alpha: 0.45)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -700,59 +701,21 @@ class _LoginScreenState extends State<LoginScreen>
             child: Icon(
               Icons.error_outline_rounded,
               size: 17,
-              color: _errorRed,
+              color: AppColors.error,
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
-                fontSize: 12.5,
-                color: Color(0xFFFCA5A5),
+              style: textTheme.labelMedium?.copyWith(
+                color: AppColors.textPrimary,
                 height: 1.35,
               ),
             ),
           ),
         ],
       ),
-    );
-  }
-
-  InputDecoration _inputDecoration({
-    required String hint,
-    required IconData prefixIcon,
-    Widget? suffixIcon,
-  }) {
-    return InputDecoration(
-      hintText: hint,
-      filled: true,
-      fillColor: _inputFill,
-      hintStyle: const TextStyle(color: _hintColor, fontSize: 14),
-      prefixIcon: Icon(prefixIcon, size: 19, color: _textSecondary),
-      suffixIcon: suffixIcon,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: _inputBorder),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: _inputBorder),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: _goldWarm, width: 1.4),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: _errorRed),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: _errorRed, width: 1.4),
-      ),
-      errorStyle: const TextStyle(fontSize: 11.5, color: Color(0xFFFCA5A5)),
     );
   }
 }

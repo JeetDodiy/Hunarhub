@@ -4,18 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../home/home_screen.dart';
 import '../login/login_screen.dart';
 
-/// Fully animated HunarHub Splash & Welcome screen.
-///
-/// Flow:
-/// 1. Plays a smooth logo bloom with orbiting gold arcs and drifting ambient
-///    particles while checking `SharedPreferences` for an existing session.
-/// 2. If `access_token` is already saved, transitions smoothly straight to
-///    [HomeScreen].
-/// 3. If not logged in, transitions smoothly into the Welcome showcase card
-///    matching the HunarHub Urban Monochrome & Gold design.
+/// Fully animated HunarHub Splash & Welcome screen styled strictly with
+/// `design_system.md` tokens (`AppColors`, `AppSpacing`, `AppRadii`,
+/// `AppMotion`).
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -25,18 +20,6 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with TickerProviderStateMixin {
-  static const Color _bgTop = Color(0xFF111827);
-  static const Color _bgMid = Color(0xFF0E131F);
-  static const Color _bgBottom = Color(0xFF0B0F17);
-  static const Color _sheetTop = Color(0xFF151C2A);
-  static const Color _sheetBottom = Color(0xFF101622);
-  static const Color _goldLight = Color(0xFFFDE68A);
-  static const Color _goldBright = Color(0xFFFBBF24);
-  static const Color _goldWarm = Color(0xFFF59E0B);
-  static const Color _goldRich = Color(0xFFD97706);
-  static const Color _textPrimary = Color(0xFFF8FAFC);
-  static const Color _textSecondary = Color(0xFF94A3B8);
-
   // One-shot logo entrance
   late final AnimationController _introController;
   late final Animation<double> _logoFade;
@@ -121,24 +104,27 @@ class _SplashScreenState extends State<SplashScreen>
     final isLoggedIn = token != null && token.trim().isNotEmpty;
 
     if (isLoggedIn) {
-      _goTo(const HomeScreen(), durationMs: 460);
+      _goTo(const HomeScreen(), duration: AppMotion.standard);
     } else {
       setState(() => _showWelcome = true);
       _welcomeController.forward();
     }
   }
 
-  void _goTo(Widget destination, {int durationMs = 520}) {
+  void _goTo(
+    Widget destination, {
+    Duration duration = const Duration(milliseconds: 420),
+  }) {
     if (_navigating) return;
     _navigating = true;
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
-        transitionDuration: Duration(milliseconds: durationMs),
+        transitionDuration: duration,
         pageBuilder: (context, animation, secondaryAnimation) => destination,
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           final curved = CurvedAnimation(
             parent: animation,
-            curve: Curves.easeOutCubic,
+            curve: AppMotion.standardCurve,
           );
           return FadeTransition(opacity: curved, child: child);
         },
@@ -151,11 +137,11 @@ class _SplashScreenState extends State<SplashScreen>
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
-        systemNavigationBarColor: _bgBottom,
+        systemNavigationBarColor: AppColors.background,
         systemNavigationBarIconBrightness: Brightness.light,
       ),
       child: Scaffold(
-        backgroundColor: _bgBottom,
+        backgroundColor: AppColors.background,
         body: Container(
           width: double.infinity,
           height: double.infinity,
@@ -163,7 +149,11 @@ class _SplashScreenState extends State<SplashScreen>
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [_bgTop, _bgMid, _bgBottom],
+              colors: [
+                AppColors.primary,
+                AppColors.surfaceDim,
+                AppColors.background,
+              ],
               stops: [0.0, 0.55, 1.0],
             ),
           ),
@@ -201,8 +191,9 @@ class _SplashScreenState extends State<SplashScreen>
                                   ? MainAxisAlignment.spaceBetween
                                   : MainAxisAlignment.center,
                               children: [
-                                _buildAnimatedLogoCenterpiece(),
-                                if (_showWelcome) _buildAnimatedWelcomeSheet(),
+                                _buildAnimatedLogoCenterpiece(context),
+                                if (_showWelcome)
+                                  _buildAnimatedWelcomeSheet(context),
                               ],
                             ),
                           ),
@@ -219,17 +210,18 @@ class _SplashScreenState extends State<SplashScreen>
     );
   }
 
-  Widget _buildAnimatedLogoCenterpiece() {
+  Widget _buildAnimatedLogoCenterpiece(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     final double logoSize = _showWelcome ? 148 : 168;
 
     return AnimatedPadding(
       duration: const Duration(milliseconds: 620),
       curve: Curves.easeOutCubic,
       padding: EdgeInsets.fromLTRB(
-        24,
-        _showWelcome ? 42 : 24,
-        24,
-        _showWelcome ? 24 : 24,
+        AppSpacing.screenMargin,
+        _showWelcome ? AppSpacing.xl + AppSpacing.sm : AppSpacing.lg,
+        AppSpacing.screenMargin,
+        AppSpacing.lg,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -258,8 +250,12 @@ class _SplashScreenState extends State<SplashScreen>
                             shape: BoxShape.circle,
                             gradient: RadialGradient(
                               colors: [
-                                _goldRich.withValues(alpha: 0.30 * pulse),
-                                _goldWarm.withValues(alpha: 0.11 * pulse),
+                                AppColors.accent.withValues(
+                                  alpha: 0.28 * pulse,
+                                ),
+                                AppColors.secondary.withValues(
+                                  alpha: 0.14 * pulse,
+                                ),
                                 Colors.transparent,
                               ],
                               stops: const [0.0, 0.45, 0.80],
@@ -287,19 +283,19 @@ class _SplashScreenState extends State<SplashScreen>
                     height: logoSize,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Colors.black,
+                      color: AppColors.primary,
                       border: Border.all(
-                        color: _goldWarm.withValues(alpha: 0.65),
+                        color: AppColors.accent.withValues(alpha: 0.65),
                         width: 1.8,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: _goldWarm.withValues(alpha: 0.32),
+                          color: AppColors.accent.withValues(alpha: 0.30),
                           blurRadius: 34,
                           spreadRadius: 1,
                         ),
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.55),
+                          color: AppColors.primary.withValues(alpha: 0.70),
                           blurRadius: 20,
                           offset: const Offset(0, 10),
                         ),
@@ -320,7 +316,7 @@ class _SplashScreenState extends State<SplashScreen>
             ),
           ),
           if (_showWelcome) ...[
-            const SizedBox(height: 18),
+            const SizedBox(height: AppSpacing.md),
             FadeTransition(
               opacity: _pillFade,
               child: SlideTransition(
@@ -330,14 +326,14 @@ class _SplashScreenState extends State<SplashScreen>
                 ).animate(_pillFade),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 15,
-                    vertical: 7,
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.sm - 1,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.04),
-                    borderRadius: BorderRadius.circular(999),
+                    color: AppColors.surface.withValues(alpha: 0.65),
+                    borderRadius: BorderRadius.circular(AppRadii.full),
                     border: Border.all(
-                      color: _goldWarm.withValues(alpha: 0.30),
+                      color: AppColors.accent.withValues(alpha: 0.35),
                     ),
                   ),
                   child: Row(
@@ -357,12 +353,12 @@ class _SplashScreenState extends State<SplashScreen>
                             height: 7,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              gradient: const LinearGradient(
-                                colors: [_goldBright, _goldWarm],
-                              ),
+                              color: AppColors.accent,
                               boxShadow: [
                                 BoxShadow(
-                                  color: _goldBright.withValues(alpha: glow),
+                                  color: AppColors.accent.withValues(
+                                    alpha: glow,
+                                  ),
                                   blurRadius: 8,
                                 ),
                               ],
@@ -370,14 +366,14 @@ class _SplashScreenState extends State<SplashScreen>
                           );
                         },
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.sm),
                       Text(
                         'HYPERLOCAL HOME SERVICES',
-                        style: TextStyle(
+                        style: textTheme.labelSmall?.copyWith(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 1.35,
-                          color: _goldLight.withValues(alpha: 0.92),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ],
@@ -386,24 +382,23 @@ class _SplashScreenState extends State<SplashScreen>
               ),
             ),
           ] else ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
             FadeTransition(
               opacity: _logoFade,
               child: RichText(
-                text: const TextSpan(
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
+                text: TextSpan(
+                  style: textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
                     letterSpacing: -0.4,
                   ),
-                  children: [
+                  children: const [
                     TextSpan(
                       text: 'Hunar',
-                      style: TextStyle(color: _textPrimary),
+                      style: TextStyle(color: AppColors.textPrimary),
                     ),
                     TextSpan(
                       text: 'Hub',
-                      style: TextStyle(color: _goldWarm),
+                      style: TextStyle(color: AppColors.accent),
                     ),
                   ],
                 ),
@@ -415,7 +410,8 @@ class _SplashScreenState extends State<SplashScreen>
     );
   }
 
-  Widget _buildAnimatedWelcomeSheet() {
+  Widget _buildAnimatedWelcomeSheet(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     final bottomInset = MediaQuery.of(context).padding.bottom;
 
     return AnimatedBuilder(
@@ -431,18 +427,28 @@ class _SplashScreenState extends State<SplashScreen>
       },
       child: Container(
         width: double.infinity,
-        padding: EdgeInsets.fromLTRB(24, 14, 24, 24 + bottomInset),
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.screenMargin,
+          AppSpacing.md - 2,
+          AppSpacing.screenMargin,
+          AppSpacing.lg + bottomInset,
+        ),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [_sheetTop.withValues(alpha: 0.96), _sheetBottom],
+            colors: [
+              AppColors.surface,
+              Color.lerp(AppColors.surface, AppColors.surfaceDim, 0.55)!,
+            ],
           ),
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(AppRadii.xl * 2),
+          ),
+          border: Border.all(color: AppColors.border),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.58),
+              color: AppColors.primary.withValues(alpha: 0.65),
               blurRadius: 34,
               offset: const Offset(0, -10),
             ),
@@ -457,142 +463,116 @@ class _SplashScreenState extends State<SplashScreen>
                 width: 42,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.22),
-                  borderRadius: BorderRadius.circular(999),
+                  color: AppColors.surfaceContainer,
+                  borderRadius: BorderRadius.circular(AppRadii.full),
                 ),
               ),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: AppSpacing.lg),
             _stagger(
               start: 0.16,
               end: 0.58,
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 11,
-                  vertical: 6,
+                  horizontal: AppSpacing.sm + 3,
+                  vertical: AppSpacing.xs + 2,
                 ),
                 decoration: BoxDecoration(
-                  color: _goldWarm.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: _goldWarm.withValues(alpha: 0.34)),
+                  color: AppColors.secondary.withValues(alpha: 0.25),
+                  borderRadius: BorderRadius.circular(AppRadii.full),
+                  border: Border.all(
+                    color: AppColors.accent.withValues(alpha: 0.40),
+                  ),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.verified_rounded, size: 14, color: _goldBright),
-                    SizedBox(width: 6),
+                    const Icon(
+                      Icons.verified_rounded,
+                      size: 14,
+                      color: AppColors.accent,
+                    ),
+                    const SizedBox(width: AppSpacing.xs + 2),
                     Text(
                       '100% VERIFIED EXPERTS',
-                      style: TextStyle(
+                      style: textTheme.labelSmall?.copyWith(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.0,
-                        color: _goldBright,
+                        color: AppColors.accent,
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
             _stagger(
               start: 0.24,
               end: 0.68,
-              child: const Text(
+              child: Text(
                 'Skilled Hands.\nTrusted Work.',
-                style: TextStyle(
-                  fontSize: 31,
-                  fontWeight: FontWeight.w800,
-                  color: _textPrimary,
+                style: textTheme.headlineLarge?.copyWith(
                   height: 1.15,
                   letterSpacing: -0.6,
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
             _stagger(
               start: 0.34,
               end: 0.78,
-              child: const Text(
+              child: Text(
                 'Find verified plumbers, electricians, and local pros in your city with upfront price quotes.',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: _textSecondary,
-                  height: 1.5,
-                ),
+                style: textTheme.bodyMedium,
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpacing.lg),
             _stagger(
               start: 0.44,
               end: 0.86,
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 12,
+                  horizontal: AppSpacing.sm + 4,
+                  vertical: AppSpacing.sm + 4,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.03),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.07),
-                  ),
+                  color: AppColors.surfaceDim.withValues(alpha: 0.65),
+                  borderRadius: BorderRadius.circular(AppRadii.xl),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _buildTrustItem(Icons.bolt_rounded, '15-Min Arrival'),
+                    _buildTrustItem(
+                      textTheme,
+                      Icons.bolt_rounded,
+                      '15-Min Arrival',
+                    ),
                     _buildDot(),
-                    _buildTrustItem(Icons.shield_rounded, 'Upfront Quotes'),
+                    _buildTrustItem(
+                      textTheme,
+                      Icons.shield_rounded,
+                      'Upfront Quotes',
+                    ),
                     _buildDot(),
-                    _buildTrustItem(Icons.star_rounded, '4.8+ Rated'),
+                    _buildTrustItem(
+                      textTheme,
+                      Icons.star_rounded,
+                      '4.8+ Rated',
+                    ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: AppSpacing.lg),
             _stagger(
               start: 0.54,
-              end: 0.96,
-              child: _buildShimmerGoldButton(
-                label: 'Get Started',
-                onTap: () => _goTo(const LoginScreen(initialSignup: true)),
-              ),
-            ),
-            const SizedBox(height: 16),
-            _stagger(
-              start: 0.62,
               end: 1.0,
-              child: Center(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text(
-                      'Already have an account?',
-                      style: TextStyle(fontSize: 13, color: _textSecondary),
-                    ),
-                    TextButton(
-                      onPressed: () =>
-                          _goTo(const LoginScreen(initialSignup: false)),
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 4,
-                        ),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: const Text(
-                        'Log In',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: _goldBright,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+              child: _buildShimmerGoldButton(
+                textTheme: textTheme,
+                label: 'Get Started',
+                onTap: () => _goTo(const LoginScreen(initialSignup: false)),
               ),
             ),
           ],
@@ -622,18 +602,18 @@ class _SplashScreenState extends State<SplashScreen>
     );
   }
 
-  Widget _buildTrustItem(IconData icon, String label) {
+  Widget _buildTrustItem(TextTheme textTheme, IconData icon, String label) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: _goldBright),
-        const SizedBox(width: 4),
+        Icon(icon, size: 14, color: AppColors.accent),
+        const SizedBox(width: AppSpacing.xs),
         Text(
           label,
-          style: const TextStyle(
+          style: textTheme.labelSmall?.copyWith(
             fontSize: 11.5,
             fontWeight: FontWeight.w600,
-            color: _textPrimary,
+            color: AppColors.textPrimary,
           ),
         ),
       ],
@@ -646,12 +626,13 @@ class _SplashScreenState extends State<SplashScreen>
       height: 3,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: _textSecondary.withValues(alpha: 0.45),
+        color: AppColors.textMuted.withValues(alpha: 0.7),
       ),
     );
   }
 
   Widget _buildShimmerGoldButton({
+    required TextTheme textTheme,
     required String label,
     required VoidCallback onTap,
   }) {
@@ -659,22 +640,25 @@ class _SplashScreenState extends State<SplashScreen>
       width: double.infinity,
       height: 54,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        gradient: const LinearGradient(
-          colors: [_goldBright, _goldWarm],
+        borderRadius: BorderRadius.circular(AppRadii.xl),
+        gradient: LinearGradient(
+          colors: [
+            AppColors.accent,
+            Color.lerp(AppColors.accent, AppColors.secondary, 0.25)!,
+          ],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),
         boxShadow: [
           BoxShadow(
-            color: _goldWarm.withValues(alpha: 0.34),
+            color: AppColors.accent.withValues(alpha: 0.30),
             blurRadius: 22,
             offset: const Offset(0, 8),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadii.xl),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
@@ -682,7 +666,7 @@ class _SplashScreenState extends State<SplashScreen>
             child: Stack(
               alignment: Alignment.center,
               children: [
-                // Periodic soft light sweep across the button
+                // Periodic soft light sweep across the CTA button
                 AnimatedBuilder(
                   animation: _ambientController,
                   builder: (context, _) {
@@ -695,9 +679,9 @@ class _SplashScreenState extends State<SplashScreen>
                               begin: Alignment(sweep - 0.45, -0.5),
                               end: Alignment(sweep + 0.45, 0.5),
                               colors: [
-                                Colors.white.withValues(alpha: 0.0),
-                                Colors.white.withValues(alpha: 0.24),
-                                Colors.white.withValues(alpha: 0.0),
+                                AppColors.onPrimary.withValues(alpha: 0.0),
+                                AppColors.onPrimary.withValues(alpha: 0.22),
+                                AppColors.onPrimary.withValues(alpha: 0.0),
                               ],
                             ),
                           ),
@@ -711,17 +695,17 @@ class _SplashScreenState extends State<SplashScreen>
                   children: [
                     Text(
                       label,
-                      style: const TextStyle(
+                      style: textTheme.labelLarge?.copyWith(
                         fontSize: 15.5,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF0F141F),
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.sm),
                     const Icon(
                       Icons.arrow_forward_rounded,
                       size: 19,
-                      color: Color(0xFF0F141F),
+                      color: AppColors.primary,
                     ),
                   ],
                 ),
@@ -755,8 +739,8 @@ class _OrbitingGoldArcsPainter extends CustomPainter {
         transform: GradientRotation(angle),
         colors: [
           Colors.transparent,
-          const Color(0xFFF59E0B).withValues(alpha: 0.05),
-          const Color(0xFFFBBF24).withValues(alpha: 0.85),
+          AppColors.secondary.withValues(alpha: 0.15),
+          AppColors.accent.withValues(alpha: 0.90),
           Colors.transparent,
         ],
         stops: const [0.0, 0.55, 0.86, 1.0],
@@ -768,7 +752,7 @@ class _OrbitingGoldArcsPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2
       ..strokeCap = StrokeCap.round
-      ..color = const Color(0xFFFDE68A).withValues(alpha: 0.24);
+      ..color = AppColors.accent.withValues(alpha: 0.28);
     canvas.drawArc(innerRect, -angle * 1.3, math.pi * 0.55, false, innerPaint);
     canvas.drawArc(
       innerRect,
@@ -812,9 +796,12 @@ class _AmbientParticlesPainter extends CustomPainter {
       final driftX = math.cos(phase * math.pi * 2) * 6;
       final twinkle = 0.45 + 0.55 * math.sin(phase * math.pi * 2);
 
-      final offset = Offset(p.x * size.width + driftX, p.y * size.height + driftY);
+      final offset = Offset(
+        p.x * size.width + driftX,
+        p.y * size.height + driftY,
+      );
       final paint = Paint()
-        ..color = const Color(0xFFFBBF24).withValues(alpha: p.opacity * twinkle)
+        ..color = AppColors.accent.withValues(alpha: p.opacity * twinkle)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5);
       canvas.drawCircle(offset, p.radius, paint);
     }

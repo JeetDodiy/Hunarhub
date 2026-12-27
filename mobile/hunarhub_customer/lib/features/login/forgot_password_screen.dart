@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Dedicated Forgot Password screen matching the HunarHub dark & gold theme.
+import '../../core/theme/app_theme.dart';
+
+/// Dedicated Forgot Password screen styled strictly with `design_system.md`
+/// tokens (`AppColors`, `AppSpacing`, `AppRadii`, `AppMotion`).
 ///
 /// NOTE: The backend (`backend/core/urls.py`) currently exposes only
 /// `/api/auth/login/` and `/api/auth/register/`. When you add a password-reset
@@ -14,21 +17,6 @@ class ForgotPasswordScreen extends StatefulWidget {
 }
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
-  static const Color _bgTop = Color(0xFF111827);
-  static const Color _bgMid = Color(0xFF0E131F);
-  static const Color _bgBottom = Color(0xFF0B0F17);
-  static const Color _cardBg = Color(0xFF151B28);
-  static const Color _cardBorder = Color(0x14FFFFFF);
-  static const Color _inputFill = Color(0xFF1E2534);
-  static const Color _inputBorder = Color(0xFF2A3346);
-  static const Color _labelColor = Color(0xFFCBD5E1);
-  static const Color _hintColor = Color(0xFF64748B);
-  static const Color _textPrimary = Color(0xFFF8FAFC);
-  static const Color _textSecondary = Color(0xFF94A3B8);
-  static const Color _goldBright = Color(0xFFFBBF24);
-  static const Color _goldWarm = Color(0xFFF59E0B);
-  static const Color _errorRed = Color(0xFFEF4444);
-
   final _formKey = GlobalKey<FormState>();
   final _identifierController = TextEditingController();
 
@@ -60,7 +48,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     //   );
     // } on DioException catch (e) { ... }
 
-    await Future<void>.delayed(const Duration(milliseconds: 350));
+    await Future<void>.delayed(AppMotion.standard);
     if (!mounted) return;
 
     setState(() {
@@ -72,8 +60,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Scaffold(
-      backgroundColor: _bgBottom,
+      backgroundColor: AppColors.background,
       body: Container(
         width: double.infinity,
         height: double.infinity,
@@ -81,13 +71,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [_bgTop, _bgMid, _bgBottom],
+            colors: [
+              AppColors.primary,
+              AppColors.surfaceDim,
+              AppColors.background,
+            ],
           ),
         ),
         child: Stack(
           children: [
             Positioned(
-              top: 24,
+              top: AppSpacing.lg,
               left: 0,
               right: 0,
               child: IgnorePointer(
@@ -99,8 +93,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       shape: BoxShape.circle,
                       gradient: RadialGradient(
                         colors: [
-                          _goldWarm.withValues(alpha: 0.22),
-                          _goldWarm.withValues(alpha: 0.06),
+                          AppColors.accent.withValues(alpha: 0.22),
+                          AppColors.secondary.withValues(alpha: 0.08),
                           Colors.transparent,
                         ],
                         stops: const [0.0, 0.45, 0.85],
@@ -116,12 +110,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Padding(
-                      padding: const EdgeInsets.only(left: 12, top: 8),
+                      padding: const EdgeInsets.only(
+                        left: AppSpacing.sm + 4,
+                        top: AppSpacing.sm,
+                      ),
                       child: IconButton(
                         onPressed: () => Navigator.of(context).pop(),
                         icon: const Icon(
                           Icons.arrow_back_rounded,
-                          color: _textPrimary,
+                          color: AppColors.textPrimary,
                         ),
                         tooltip: 'Back to Sign In',
                       ),
@@ -131,8 +128,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     child: Center(
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 16,
+                          horizontal: AppSpacing.screenMargin,
+                          vertical: AppSpacing.md,
                         ),
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 400),
@@ -140,38 +137,33 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               _buildLogoBadge(),
-                              const SizedBox(height: 22),
-                              const Text(
+                              const SizedBox(height: AppSpacing.lg),
+                              Text(
                                 'Reset Password',
-                                style: TextStyle(
-                                  fontSize: 27,
-                                  fontWeight: FontWeight.w800,
-                                  color: _textPrimary,
-                                  letterSpacing: -0.4,
+                                style: textTheme.headlineMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              const SizedBox(height: 8),
-                              const Text(
+                              const SizedBox(height: AppSpacing.sm),
+                              Text(
                                 'Enter your registered phone, username, or email to receive reset instructions',
                                 textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  color: _textSecondary,
-                                  height: 1.45,
-                                ),
+                                style: textTheme.bodyMedium,
                               ),
-                              const SizedBox(height: 28),
+                              const SizedBox(height: AppSpacing.lg + 4),
                               Container(
                                 width: double.infinity,
-                                padding: const EdgeInsets.all(24),
+                                padding: const EdgeInsets.all(AppSpacing.lg),
                                 decoration: BoxDecoration(
-                                  color: _cardBg,
-                                  borderRadius: BorderRadius.circular(22),
-                                  border: Border.all(color: _cardBorder),
+                                  color: AppColors.surface,
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadii.xl,
+                                  ),
+                                  border: Border.all(color: AppColors.border),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withValues(
-                                        alpha: 0.40,
+                                      color: AppColors.primary.withValues(
+                                        alpha: 0.45,
                                       ),
                                       blurRadius: 28,
                                       offset: const Offset(0, 14),
@@ -188,23 +180,21 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                         Container(
                                           width: double.infinity,
                                           padding: const EdgeInsets.symmetric(
-                                            horizontal: 12,
-                                            vertical: 10,
+                                            horizontal: AppSpacing.md - 4,
+                                            vertical: AppSpacing.sm + 2,
                                           ),
                                           margin: const EdgeInsets.only(
-                                            bottom: 16,
+                                            bottom: AppSpacing.md,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: _goldWarm.withValues(
-                                              alpha: 0.12,
-                                            ),
+                                            color: AppColors.secondary
+                                                .withValues(alpha: 0.22),
                                             borderRadius: BorderRadius.circular(
-                                              12,
+                                              AppRadii.lg,
                                             ),
                                             border: Border.all(
-                                              color: _goldWarm.withValues(
-                                                alpha: 0.45,
-                                              ),
+                                              color: AppColors.accent
+                                                  .withValues(alpha: 0.45),
                                             ),
                                           ),
                                           child: Row(
@@ -218,43 +208,43 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                                 child: Icon(
                                                   Icons.info_outline_rounded,
                                                   size: 17,
-                                                  color: _goldBright,
+                                                  color: AppColors.accent,
                                                 ),
                                               ),
-                                              const SizedBox(width: 8),
+                                              const SizedBox(
+                                                width: AppSpacing.sm,
+                                              ),
                                               Expanded(
                                                 child: Text(
                                                   _infoMessage!,
-                                                  style: const TextStyle(
-                                                    fontSize: 12.5,
-                                                    color: Color(0xFFFDE68A),
-                                                    height: 1.38,
-                                                  ),
+                                                  style: textTheme.labelMedium
+                                                      ?.copyWith(
+                                                        color: AppColors
+                                                            .textPrimary,
+                                                        height: 1.4,
+                                                      ),
                                                 ),
                                               ),
                                             ],
                                           ),
                                         ),
                                       ],
-                                      const Text(
+                                      Text(
                                         'Username, Phone or Email',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w500,
-                                          color: _labelColor,
+                                        style: textTheme.labelMedium?.copyWith(
+                                          color: AppColors.textPrimary,
                                         ),
                                       ),
-                                      const SizedBox(height: 8),
+                                      const SizedBox(height: AppSpacing.sm),
                                       TextFormField(
                                         controller: _identifierController,
                                         textInputAction: TextInputAction.done,
                                         onFieldSubmitted: (_) => _submitReset(),
-                                        style: const TextStyle(
-                                          color: _textPrimary,
-                                          fontSize: 14.5,
+                                        style: textTheme.bodyMedium?.copyWith(
+                                          color: AppColors.textPrimary,
                                           fontWeight: FontWeight.w500,
                                         ),
-                                        cursorColor: _goldWarm,
+                                        cursorColor: AppColors.accent,
                                         validator: (val) {
                                           if (val == null ||
                                               val.trim().isEmpty) {
@@ -262,165 +252,29 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                           }
                                           return null;
                                         },
-                                        decoration: InputDecoration(
+                                        decoration: const InputDecoration(
                                           hintText: '+91 98765 43210',
-                                          filled: true,
-                                          fillColor: _inputFill,
-                                          hintStyle: const TextStyle(
-                                            color: _hintColor,
-                                            fontSize: 14,
-                                          ),
-                                          prefixIcon: const Icon(
+                                          prefixIcon: Icon(
                                             Icons.person_outline_rounded,
                                             size: 19,
-                                            color: _textSecondary,
-                                          ),
-                                          contentPadding:
-                                              const EdgeInsets.symmetric(
-                                                horizontal: 14,
-                                                vertical: 14,
-                                              ),
-                                          border: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              12,
-                                            ),
-                                            borderSide: const BorderSide(
-                                              color: _inputBorder,
-                                            ),
-                                          ),
-                                          enabledBorder: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              12,
-                                            ),
-                                            borderSide: const BorderSide(
-                                              color: _inputBorder,
-                                            ),
-                                          ),
-                                          focusedBorder: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              12,
-                                            ),
-                                            borderSide: const BorderSide(
-                                              color: _goldWarm,
-                                              width: 1.4,
-                                            ),
-                                          ),
-                                          errorBorder: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              12,
-                                            ),
-                                            borderSide: const BorderSide(
-                                              color: _errorRed,
-                                            ),
-                                          ),
-                                          focusedErrorBorder:
-                                              OutlineInputBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
-                                                borderSide: const BorderSide(
-                                                  color: _errorRed,
-                                                  width: 1.4,
-                                                ),
-                                              ),
-                                          errorStyle: const TextStyle(
-                                            fontSize: 11.5,
-                                            color: Color(0xFFFCA5A5),
+                                            color: AppColors.textSecondary,
                                           ),
                                         ),
                                       ),
-                                      const SizedBox(height: 22),
-                                      Container(
-                                        width: double.infinity,
-                                        height: 50,
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
-                                          gradient: const LinearGradient(
-                                            colors: [_goldBright, _goldWarm],
-                                            begin: Alignment.topCenter,
-                                            end: Alignment.bottomCenter,
-                                          ),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: _goldWarm.withValues(
-                                                alpha: 0.28,
-                                              ),
-                                              blurRadius: 18,
-                                              offset: const Offset(0, 6),
-                                            ),
-                                          ],
-                                        ),
-                                        child: Material(
-                                          color: Colors.transparent,
-                                          child: InkWell(
-                                            onTap: _isLoading
-                                                ? null
-                                                : _submitReset,
-                                            borderRadius: BorderRadius.circular(
-                                              12,
-                                            ),
-                                            child: Center(
-                                              child: _isLoading
-                                                  ? const SizedBox(
-                                                      width: 22,
-                                                      height: 22,
-                                                      child:
-                                                          CircularProgressIndicator(
-                                                            strokeWidth: 2.4,
-                                                            valueColor:
-                                                                AlwaysStoppedAnimation<
-                                                                  Color
-                                                                >(
-                                                                  Color(
-                                                                    0xFF0F141F,
-                                                                  ),
-                                                                ),
-                                                          ),
-                                                    )
-                                                  : const Row(
-                                                      mainAxisSize:
-                                                          MainAxisSize.min,
-                                                      children: [
-                                                        Text(
-                                                          'Send Reset Link',
-                                                          style: TextStyle(
-                                                            fontSize: 15,
-                                                            fontWeight:
-                                                                FontWeight.w700,
-                                                            color: Color(
-                                                              0xFF0F141F,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                        SizedBox(width: 8),
-                                                        Icon(
-                                                          Icons
-                                                              .arrow_forward_rounded,
-                                                          size: 18,
-                                                          color: Color(
-                                                            0xFF0F141F,
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
+                                      const SizedBox(height: AppSpacing.lg),
+                                      _buildGoldButton(textTheme),
                                     ],
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 24),
+                              const SizedBox(height: AppSpacing.lg),
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Text(
+                                  Text(
                                     'Remember your password?',
-                                    style: TextStyle(
+                                    style: textTheme.bodyMedium?.copyWith(
                                       fontSize: 13,
-                                      color: _textSecondary,
                                     ),
                                   ),
                                   TextButton(
@@ -428,19 +282,18 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                         Navigator.of(context).pop(),
                                     style: TextButton.styleFrom(
                                       padding: const EdgeInsets.symmetric(
-                                        horizontal: 6,
-                                        vertical: 4,
+                                        horizontal: AppSpacing.xs + 2,
+                                        vertical: AppSpacing.xs,
                                       ),
                                       minimumSize: Size.zero,
                                       tapTargetSize:
                                           MaterialTapTargetSize.shrinkWrap,
                                     ),
-                                    child: const Text(
+                                    child: Text(
                                       'Sign In',
-                                      style: TextStyle(
+                                      style: textTheme.labelLarge?.copyWith(
+                                        color: AppColors.accent,
                                         fontSize: 13,
-                                        fontWeight: FontWeight.w700,
-                                        color: _goldWarm,
                                       ),
                                     ),
                                   ),
@@ -461,26 +314,94 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     );
   }
 
+  Widget _buildGoldButton(TextTheme textTheme) {
+    return Container(
+      width: double.infinity,
+      height: 50,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadii.xl),
+        gradient: LinearGradient(
+          colors: [
+            AppColors.accent,
+            Color.lerp(AppColors.accent, AppColors.secondary, 0.25)!,
+          ],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.accent.withValues(alpha: 0.28),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: _isLoading ? null : _submitReset,
+          borderRadius: BorderRadius.circular(AppRadii.xl),
+          child: Center(
+            child: _isLoading
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.4,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.primary,
+                      ),
+                    ),
+                  )
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Send Reset Link',
+                        style: textTheme.labelLarge?.copyWith(
+                          color: AppColors.primary,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      const Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 18,
+                        color: AppColors.primary,
+                      ),
+                    ],
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildLogoBadge() {
     return Container(
       width: 78,
       height: 78,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: const Color(0xFF0A0D13),
+        color: AppColors.primary,
         border: Border.all(
-          color: _goldWarm.withValues(alpha: 0.45),
+          color: AppColors.accent.withValues(alpha: 0.55),
           width: 1.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: _goldWarm.withValues(alpha: 0.28),
+            color: AppColors.accent.withValues(alpha: 0.28),
             blurRadius: 28,
             spreadRadius: 1,
           ),
         ],
       ),
-      child: const Icon(Icons.lock_reset_rounded, size: 36, color: _goldBright),
+      child: const Icon(
+        Icons.lock_reset_rounded,
+        size: 36,
+        color: AppColors.accent,
+      ),
     );
   }
 }

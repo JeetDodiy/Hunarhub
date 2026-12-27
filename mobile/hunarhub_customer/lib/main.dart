@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/theme/app_theme.dart';
 import 'features/auth/splash_screen.dart';
+import 'features/login/login_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,9 +22,8 @@ class HunarHubCustomerApp extends StatelessWidget {
     return MaterialApp(
       title: 'HunarHub',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      // home: isLoggedIn ? const HomeScreen() : const LoginScreen(),
-      home: SplashScreen(),
+      theme: AppTheme.darkTheme,
+      home: isLoggedIn ? const SplashScreen() : const LoginScreen(),
     );
   }
 }
