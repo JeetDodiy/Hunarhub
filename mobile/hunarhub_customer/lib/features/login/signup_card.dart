@@ -5,8 +5,7 @@ import '../../core/network/api_client.dart';
 import '../../core/theme/app_theme.dart';
 
 /// Dedicated Sign Up / Create Account card rendered on the back face of the
-/// 3D flip animation inside [LoginScreen], styled strictly with
-/// `design_system.md` tokens.
+/// 3D flip animation inside [LoginScreen].
 class SignupCard extends StatefulWidget {
   final Future<void> Function({
     required String fullName,
@@ -15,7 +14,8 @@ class SignupCard extends StatefulWidget {
     required String email,
     required String city,
     required String password,
-  }) onSubmit;
+  })
+  onSubmit;
   final VoidCallback onSwitchToLogin;
   final bool isLoading;
   final String? errorMessage;
@@ -76,18 +76,22 @@ class _SignupCardState extends State<SignupCard> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
+    final hunarColors = context.hunarColors;
+    final textTheme = theme.textTheme;
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.xl),
-        border: Border.all(color: AppColors.border),
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: hunarColors.border),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.45),
+            color: AppColors.primary.withValues(alpha: isDark ? 0.45 : 0.07),
             blurRadius: 28,
             offset: const Offset(0, 14),
           ),
@@ -100,12 +104,13 @@ class _SignupCardState extends State<SignupCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (widget.errorMessage != null) ...[
-              _buildErrorBanner(textTheme, widget.errorMessage!),
+              _buildErrorBanner(context, textTheme, widget.errorMessage!),
               const SizedBox(height: AppSpacing.md),
             ],
-            _buildLabel(textTheme, 'Full Name'),
+            _buildLabel(context, textTheme, 'Full Name'),
             const SizedBox(height: AppSpacing.sm),
             _buildField(
+              context: context,
               textTheme: textTheme,
               controller: _nameController,
               hint: 'e.g. Rakesh Patel',
@@ -120,9 +125,10 @@ class _SignupCardState extends State<SignupCard> {
               },
             ),
             const SizedBox(height: AppSpacing.md - 2),
-            _buildLabel(textTheme, 'Username'),
+            _buildLabel(context, textTheme, 'Username'),
             const SizedBox(height: AppSpacing.sm),
             _buildField(
+              context: context,
               textTheme: textTheme,
               controller: _usernameController,
               hint: 'e.g. rakesh_patel',
@@ -143,9 +149,10 @@ class _SignupCardState extends State<SignupCard> {
               },
             ),
             const SizedBox(height: AppSpacing.md - 2),
-            _buildLabel(textTheme, 'Phone Number'),
+            _buildLabel(context, textTheme, 'Phone Number'),
             const SizedBox(height: AppSpacing.sm),
             _buildField(
+              context: context,
               textTheme: textTheme,
               controller: _phoneController,
               hint: '+91 98765 43210',
@@ -164,9 +171,10 @@ class _SignupCardState extends State<SignupCard> {
               },
             ),
             const SizedBox(height: AppSpacing.md - 2),
-            _buildLabel(textTheme, 'Email (Optional)'),
+            _buildLabel(context, textTheme, 'Email (Optional)'),
             const SizedBox(height: AppSpacing.sm),
             _buildField(
+              context: context,
               textTheme: textTheme,
               controller: _emailController,
               hint: 'you@example.com',
@@ -182,9 +190,10 @@ class _SignupCardState extends State<SignupCard> {
               },
             ),
             const SizedBox(height: AppSpacing.md - 2),
-            _buildLabel(textTheme, 'City'),
+            _buildLabel(context, textTheme, 'City'),
             const SizedBox(height: AppSpacing.sm),
             _buildField(
+              context: context,
               textTheme: textTheme,
               controller: _cityController,
               hint: 'Rajkot',
@@ -199,9 +208,10 @@ class _SignupCardState extends State<SignupCard> {
               },
             ),
             const SizedBox(height: AppSpacing.md - 2),
-            _buildLabel(textTheme, 'Password'),
+            _buildLabel(context, textTheme, 'Password'),
             const SizedBox(height: AppSpacing.sm),
             _buildField(
+              context: context,
               textTheme: textTheme,
               controller: _passwordController,
               hint: 'Minimum 4 characters',
@@ -216,7 +226,7 @@ class _SignupCardState extends State<SignupCard> {
                       ? Icons.visibility_outlined
                       : Icons.visibility_off_outlined,
                   size: 19,
-                  color: AppColors.textSecondary,
+                  color: hunarColors.textMuted,
                 ),
               ),
               validator: (val) {
@@ -231,9 +241,10 @@ class _SignupCardState extends State<SignupCard> {
               },
             ),
             const SizedBox(height: AppSpacing.md - 2),
-            _buildLabel(textTheme, 'Confirm Password'),
+            _buildLabel(context, textTheme, 'Confirm Password'),
             const SizedBox(height: AppSpacing.sm),
             _buildField(
+              context: context,
               textTheme: textTheme,
               controller: _confirmPasswordController,
               hint: 'Re-enter your password',
@@ -249,7 +260,7 @@ class _SignupCardState extends State<SignupCard> {
                       ? Icons.visibility_outlined
                       : Icons.visibility_off_outlined,
                   size: 19,
-                  color: AppColors.textSecondary,
+                  color: hunarColors.textMuted,
                 ),
               ),
               validator: (val) {
@@ -272,14 +283,22 @@ class _SignupCardState extends State<SignupCard> {
     );
   }
 
-  Widget _buildLabel(TextTheme textTheme, String text) {
+  Widget _buildLabel(BuildContext context, TextTheme textTheme, String text) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Text(
       text,
-      style: textTheme.labelMedium?.copyWith(color: AppColors.textPrimary),
+      style: textTheme.labelMedium?.copyWith(color: colorScheme.onSurface),
     );
   }
 
-  Widget _buildErrorBanner(TextTheme textTheme, String message) {
+  Widget _buildErrorBanner(
+    BuildContext context,
+    TextTheme textTheme,
+    String message,
+  ) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final hunarColors = context.hunarColors;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
@@ -287,19 +306,19 @@ class _SignupCardState extends State<SignupCard> {
         vertical: AppSpacing.sm + 2,
       ),
       decoration: BoxDecoration(
-        color: AppColors.error.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-        border: Border.all(color: AppColors.error.withValues(alpha: 0.45)),
+        color: hunarColors.error.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: hunarColors.error.withValues(alpha: 0.45)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.only(top: 1),
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
             child: Icon(
               Icons.error_outline_rounded,
               size: 17,
-              color: AppColors.error,
+              color: hunarColors.error,
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
@@ -307,7 +326,7 @@ class _SignupCardState extends State<SignupCard> {
             child: Text(
               message,
               style: textTheme.labelMedium?.copyWith(
-                color: AppColors.textPrimary,
+                color: colorScheme.onSurface,
                 height: 1.35,
               ),
             ),
@@ -318,6 +337,7 @@ class _SignupCardState extends State<SignupCard> {
   }
 
   Widget _buildField({
+    required BuildContext context,
     required TextTheme textTheme,
     required TextEditingController controller,
     required String hint,
@@ -330,6 +350,9 @@ class _SignupCardState extends State<SignupCard> {
     ValueChanged<String>? onFieldSubmitted,
     String? Function(String?)? validator,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final hunarColors = context.hunarColors;
+
     return TextFormField(
       controller: controller,
       obscureText: obscureText,
@@ -339,13 +362,13 @@ class _SignupCardState extends State<SignupCard> {
       onFieldSubmitted: onFieldSubmitted,
       validator: validator,
       style: textTheme.bodyMedium?.copyWith(
-        color: AppColors.textPrimary,
+        color: colorScheme.onSurface,
         fontWeight: FontWeight.w500,
       ),
-      cursorColor: AppColors.accent,
+      cursorColor: hunarColors.goldText,
       decoration: InputDecoration(
         hintText: hint,
-        prefixIcon: Icon(icon, size: 19, color: AppColors.textSecondary),
+        prefixIcon: Icon(icon, size: 19, color: hunarColors.textMuted),
         suffixIcon: suffixIcon,
       ),
     );
@@ -359,13 +382,13 @@ class _SignupCardState extends State<SignupCard> {
   }) {
     return Container(
       width: double.infinity,
-      height: 50,
+      height: 52,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadii.xl),
+        borderRadius: BorderRadius.circular(14),
         gradient: LinearGradient(
           colors: [
             AppColors.accent,
-            Color.lerp(AppColors.accent, AppColors.secondary, 0.25)!,
+            Color.lerp(AppColors.accent, AppColors.secondary, 0.22)!,
           ],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
@@ -382,7 +405,7 @@ class _SignupCardState extends State<SignupCard> {
         color: Colors.transparent,
         child: InkWell(
           onTap: isLoading ? null : onPressed,
-          borderRadius: BorderRadius.circular(AppRadii.xl),
+          borderRadius: BorderRadius.circular(14),
           child: Center(
             child: isLoading
                 ? const SizedBox(

@@ -5,12 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/theme_controller.dart';
 import '../home/home_screen.dart';
 import '../login/login_screen.dart';
 
-/// Fully animated HunarHub Splash & Welcome screen styled strictly with
-/// `design_system.md` tokens (`AppColors`, `AppSpacing`, `AppRadii`,
-/// `AppMotion`).
+/// Fully animated HunarHub Splash & Welcome screen supporting both Dark Mode
+/// and Light Mode via the "Urban Monochrome & Gold" design system.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -20,15 +20,12 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with TickerProviderStateMixin {
-  // One-shot logo entrance
   late final AnimationController _introController;
   late final Animation<double> _logoFade;
   late final Animation<double> _logoScale;
 
-  // Continuous ambient loop (orbiting gold arcs, pulsing aura, drifting dust)
   late final AnimationController _ambientController;
 
-  // One-shot reveal of Welcome sheet (only triggered when logged out)
   late final AnimationController _welcomeController;
   late final Animation<double> _sheetSlide;
   late final Animation<double> _sheetFade;
@@ -134,32 +131,41 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final bgColor = theme.scaffoldBackgroundColor;
+    final colorScheme = theme.colorScheme;
+    final hunarColors = context.hunarColors;
+
+    final overlayStyle =
+        (isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+            .copyWith(
+              statusBarColor: Colors.transparent,
+              systemNavigationBarColor: bgColor,
+              systemNavigationBarIconBrightness: isDark
+                  ? Brightness.light
+                  : Brightness.dark,
+            );
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(
-        statusBarColor: Colors.transparent,
-        systemNavigationBarColor: AppColors.background,
-        systemNavigationBarIconBrightness: Brightness.light,
-      ),
+      value: overlayStyle,
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: bgColor,
         body: Container(
           width: double.infinity,
           height: double.infinity,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [
-                AppColors.primary,
-                AppColors.surfaceDim,
-                AppColors.background,
-              ],
-              stops: [0.0, 0.55, 1.0],
+              colors: isDark
+                  ? [AppColors.primary, bgColor, bgColor]
+                  : [colorScheme.surface, bgColor, bgColor],
+              stops: const [0.0, 0.55, 1.0],
             ),
           ),
           child: Stack(
             children: [
-              // Ambient drifting gold dust particles
               Positioned.fill(
                 child: IgnorePointer(
                   child: AnimatedBuilder(
@@ -168,6 +174,7 @@ class _SplashScreenState extends State<SplashScreen>
                       return CustomPaint(
                         painter: _AmbientParticlesPainter(
                           progress: _ambientController.value,
+                          color: isDark ? hunarColors.accent : AppColors.secondary,
                         ),
                       );
                     },
@@ -175,32 +182,41 @@ class _SplashScreenState extends State<SplashScreen>
                 ),
               ),
               SafeArea(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 440),
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        return SingleChildScrollView(
-                          physics: const ClampingScrollPhysics(),
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: constraints.maxHeight,
-                            ),
-                            child: Column(
-                              mainAxisAlignment: _showWelcome
-                                  ? MainAxisAlignment.spaceBetween
-                                  : MainAxisAlignment.center,
-                              children: [
-                                _buildAnimatedLogoCenterpiece(context),
-                                if (_showWelcome)
-                                  _buildAnimatedWelcomeSheet(context),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
+                child: Stack(
+                  children: [
+                    Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 440),
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            return SingleChildScrollView(
+                              physics: const ClampingScrollPhysics(),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight: constraints.maxHeight,
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: _showWelcome
+                                      ? MainAxisAlignment.spaceBetween
+                                      : MainAxisAlignment.center,
+                                  children: [
+                                    _buildAnimatedLogoCenterpiece(context),
+                                    if (_showWelcome)
+                                      _buildAnimatedWelcomeSheet(context),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
                     ),
-                  ),
+                    const Positioned(
+                      top: AppSpacing.xs,
+                      right: AppSpacing.sm,
+                      child: ThemeModeToggleButton(),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -211,8 +227,13 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Widget _buildAnimatedLogoCenterpiece(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
+    final hunarColors = context.hunarColors;
+    final textTheme = theme.textTheme;
     final double logoSize = _showWelcome ? 148 : 168;
+    final ringColor = isDark ? AppColors.accent : AppColors.secondary;
 
     return AnimatedPadding(
       duration: const Duration(milliseconds: 620),
@@ -242,7 +263,6 @@ class _SplashScreenState extends State<SplashScreen>
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
-                        // Breathing radial amber aura
                         Container(
                           width: (logoSize + 68) * pulse,
                           height: (logoSize + 68) * pulse,
@@ -251,10 +271,10 @@ class _SplashScreenState extends State<SplashScreen>
                             gradient: RadialGradient(
                               colors: [
                                 AppColors.accent.withValues(
-                                  alpha: 0.28 * pulse,
+                                  alpha: (isDark ? 0.28 : 0.20) * pulse,
                                 ),
                                 AppColors.secondary.withValues(
-                                  alpha: 0.14 * pulse,
+                                  alpha: (isDark ? 0.14 : 0.08) * pulse,
                                 ),
                                 Colors.transparent,
                               ],
@@ -262,11 +282,11 @@ class _SplashScreenState extends State<SplashScreen>
                             ),
                           ),
                         ),
-                        // Dual orbiting gold shimmer arcs
                         CustomPaint(
                           size: Size(logoSize + 36, logoSize + 36),
                           painter: _OrbitingGoldArcsPainter(
                             progress: _ambientController.value,
+                            accentColor: ringColor,
                           ),
                         ),
                         child!,
@@ -285,17 +305,21 @@ class _SplashScreenState extends State<SplashScreen>
                       shape: BoxShape.circle,
                       color: AppColors.primary,
                       border: Border.all(
-                        color: AppColors.accent.withValues(alpha: 0.65),
-                        width: 1.8,
+                        color: ringColor.withValues(alpha: isDark ? 0.75 : 0.9),
+                        width: 2.0,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.accent.withValues(alpha: 0.30),
+                          color: AppColors.accent.withValues(
+                            alpha: isDark ? 0.30 : 0.18,
+                          ),
                           blurRadius: 34,
                           spreadRadius: 1,
                         ),
                         BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.70),
+                          color: AppColors.primary.withValues(
+                            alpha: isDark ? 0.70 : 0.18,
+                          ),
                           blurRadius: 20,
                           offset: const Offset(0, 10),
                         ),
@@ -330,10 +354,12 @@ class _SplashScreenState extends State<SplashScreen>
                     vertical: AppSpacing.sm - 1,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.surface.withValues(alpha: 0.65),
+                    color: colorScheme.surface.withValues(
+                      alpha: isDark ? 0.75 : 0.95,
+                    ),
                     borderRadius: BorderRadius.circular(AppRadii.full),
                     border: Border.all(
-                      color: AppColors.accent.withValues(alpha: 0.35),
+                      color: ringColor.withValues(alpha: 0.45),
                     ),
                   ),
                   child: Row(
@@ -367,13 +393,17 @@ class _SplashScreenState extends State<SplashScreen>
                         },
                       ),
                       const SizedBox(width: AppSpacing.sm),
-                      Text(
-                        'HYPERLOCAL HOME SERVICES',
-                        style: textTheme.labelSmall?.copyWith(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 1.35,
-                          color: AppColors.textPrimary,
+                      Flexible(
+                        child: Text(
+                          'HYPERLOCAL HOME SERVICES',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.labelSmall?.copyWith(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 1.35,
+                            color: colorScheme.onSurface,
+                          ),
                         ),
                       ),
                     ],
@@ -391,14 +421,14 @@ class _SplashScreenState extends State<SplashScreen>
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.4,
                   ),
-                  children: const [
+                  children: [
                     TextSpan(
                       text: 'Hunar',
-                      style: TextStyle(color: AppColors.textPrimary),
+                      style: TextStyle(color: colorScheme.onSurface),
                     ),
                     TextSpan(
                       text: 'Hub',
-                      style: TextStyle(color: AppColors.accent),
+                      style: TextStyle(color: hunarColors.goldText),
                     ),
                   ],
                 ),
@@ -411,7 +441,11 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Widget _buildAnimatedWelcomeSheet(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
+    final hunarColors = context.hunarColors;
+    final textTheme = theme.textTheme;
     final bottomInset = MediaQuery.of(context).padding.bottom;
 
     return AnimatedBuilder(
@@ -438,17 +472,21 @@ class _SplashScreenState extends State<SplashScreen>
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              AppColors.surface,
-              Color.lerp(AppColors.surface, AppColors.surfaceDim, 0.55)!,
+              colorScheme.surface,
+              Color.lerp(
+                colorScheme.surface,
+                theme.scaffoldBackgroundColor,
+                isDark ? 0.55 : 0.25,
+              )!,
             ],
           ),
           borderRadius: const BorderRadius.vertical(
             top: Radius.circular(AppRadii.xl * 2),
           ),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: hunarColors.border),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.65),
+              color: AppColors.primary.withValues(alpha: isDark ? 0.65 : 0.08),
               blurRadius: 34,
               offset: const Offset(0, -10),
             ),
@@ -463,7 +501,7 @@ class _SplashScreenState extends State<SplashScreen>
                 width: 42,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceContainer,
+                  color: hunarColors.surfaceContainer,
                   borderRadius: BorderRadius.circular(AppRadii.full),
                 ),
               ),
@@ -478,19 +516,19 @@ class _SplashScreenState extends State<SplashScreen>
                   vertical: AppSpacing.xs + 2,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.secondary.withValues(alpha: 0.25),
+                  color: hunarColors.accentSoft,
                   borderRadius: BorderRadius.circular(AppRadii.full),
                   border: Border.all(
-                    color: AppColors.accent.withValues(alpha: 0.40),
+                    color: hunarColors.goldText.withValues(alpha: 0.40),
                   ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.verified_rounded,
                       size: 14,
-                      color: AppColors.accent,
+                      color: hunarColors.goldText,
                     ),
                     const SizedBox(width: AppSpacing.xs + 2),
                     Text(
@@ -499,7 +537,7 @@ class _SplashScreenState extends State<SplashScreen>
                         fontSize: 10.5,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.0,
-                        color: AppColors.accent,
+                        color: hunarColors.goldText,
                       ),
                     ),
                   ],
@@ -537,31 +575,34 @@ class _SplashScreenState extends State<SplashScreen>
                   vertical: AppSpacing.sm + 4,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceDim.withValues(alpha: 0.65),
+                  color: hunarColors.surfaceContainer,
                   borderRadius: BorderRadius.circular(AppRadii.xl),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: hunarColors.border),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _buildTrustItem(
-                      textTheme,
-                      Icons.bolt_rounded,
-                      '15-Min Arrival',
-                    ),
-                    _buildDot(),
-                    _buildTrustItem(
-                      textTheme,
-                      Icons.shield_rounded,
-                      'Upfront Quotes',
-                    ),
-                    _buildDot(),
-                    _buildTrustItem(
-                      textTheme,
-                      Icons.star_rounded,
-                      '4.8+ Rated',
-                    ),
-                  ],
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _buildTrustItem(
+                        context,
+                        Icons.bolt_rounded,
+                        '15-Min Arrival',
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      _buildDot(hunarColors),
+                      const SizedBox(width: AppSpacing.sm),
+                      _buildTrustItem(
+                        context,
+                        Icons.shield_rounded,
+                        'Upfront Quotes',
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      _buildDot(hunarColors),
+                      const SizedBox(width: AppSpacing.sm),
+                      _buildTrustItem(context, Icons.star_rounded, '4.8+ Rated'),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -602,31 +643,35 @@ class _SplashScreenState extends State<SplashScreen>
     );
   }
 
-  Widget _buildTrustItem(TextTheme textTheme, IconData icon, String label) {
+  Widget _buildTrustItem(BuildContext context, IconData icon, String label) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final hunarColors = context.hunarColors;
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: AppColors.accent),
+        Icon(icon, size: 14, color: hunarColors.goldText),
         const SizedBox(width: AppSpacing.xs),
         Text(
           label,
           style: textTheme.labelSmall?.copyWith(
             fontSize: 11.5,
             fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+            color: colorScheme.onSurface,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildDot() {
+  Widget _buildDot(HunarHubColors hunarColors) {
     return Container(
       width: 3,
       height: 3,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: AppColors.textMuted.withValues(alpha: 0.7),
+        color: hunarColors.textMuted.withValues(alpha: 0.7),
       ),
     );
   }
@@ -640,11 +685,11 @@ class _SplashScreenState extends State<SplashScreen>
       width: double.infinity,
       height: 54,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadii.xl),
+        borderRadius: BorderRadius.circular(14),
         gradient: LinearGradient(
           colors: [
             AppColors.accent,
-            Color.lerp(AppColors.accent, AppColors.secondary, 0.25)!,
+            Color.lerp(AppColors.accent, AppColors.secondary, 0.22)!,
           ],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
@@ -658,7 +703,7 @@ class _SplashScreenState extends State<SplashScreen>
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadii.xl),
+        borderRadius: BorderRadius.circular(14),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
@@ -666,7 +711,6 @@ class _SplashScreenState extends State<SplashScreen>
             child: Stack(
               alignment: Alignment.center,
               children: [
-                // Periodic soft light sweep across the CTA button
                 AnimatedBuilder(
                   animation: _ambientController,
                   builder: (context, _) {
@@ -718,10 +762,13 @@ class _SplashScreenState extends State<SplashScreen>
   }
 }
 
-/// Paints dual counter-rotating brushed-gold sweep arcs around the logo.
 class _OrbitingGoldArcsPainter extends CustomPainter {
   final double progress;
-  const _OrbitingGoldArcsPainter({required this.progress});
+  final Color accentColor;
+  const _OrbitingGoldArcsPainter({
+    required this.progress,
+    required this.accentColor,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -740,7 +787,7 @@ class _OrbitingGoldArcsPainter extends CustomPainter {
         colors: [
           Colors.transparent,
           AppColors.secondary.withValues(alpha: 0.15),
-          AppColors.accent.withValues(alpha: 0.90),
+          accentColor.withValues(alpha: 0.90),
           Colors.transparent,
         ],
         stops: const [0.0, 0.55, 0.86, 1.0],
@@ -752,7 +799,7 @@ class _OrbitingGoldArcsPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2
       ..strokeCap = StrokeCap.round
-      ..color = AppColors.accent.withValues(alpha: 0.28);
+      ..color = accentColor.withValues(alpha: 0.28);
     canvas.drawArc(innerRect, -angle * 1.3, math.pi * 0.55, false, innerPaint);
     canvas.drawArc(
       innerRect,
@@ -765,14 +812,15 @@ class _OrbitingGoldArcsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _OrbitingGoldArcsPainter oldDelegate) {
-    return oldDelegate.progress != progress;
+    return oldDelegate.progress != progress ||
+        oldDelegate.accentColor != accentColor;
   }
 }
 
-/// Paints subtle drifting golden dust particles in the background.
 class _AmbientParticlesPainter extends CustomPainter {
   final double progress;
-  const _AmbientParticlesPainter({required this.progress});
+  final Color color;
+  const _AmbientParticlesPainter({required this.progress, required this.color});
 
   static const List<_ParticleSpec> _particles = [
     _ParticleSpec(0.14, 0.18, 2.2, 0.20),
@@ -801,7 +849,7 @@ class _AmbientParticlesPainter extends CustomPainter {
         p.y * size.height + driftY,
       );
       final paint = Paint()
-        ..color = AppColors.accent.withValues(alpha: p.opacity * twinkle)
+        ..color = color.withValues(alpha: p.opacity * twinkle)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5);
       canvas.drawCircle(offset, p.radius, paint);
     }
@@ -809,7 +857,7 @@ class _AmbientParticlesPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _AmbientParticlesPainter oldDelegate) {
-    return oldDelegate.progress != progress;
+    return oldDelegate.progress != progress || oldDelegate.color != color;
   }
 }
 

@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/network/api_client.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/theme_controller.dart';
 import '../auth/splash_screen.dart';
 import '../requests/map_address_picker_screen.dart';
 
@@ -101,7 +102,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _logout() async {
     final prefs = await SharedPreferences.getInstance();
+    final savedTheme = prefs.getString('theme_mode');
     await prefs.clear();
+    if (savedTheme != null) {
+      await prefs.setString('theme_mode', savedTheme);
+    }
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (_) => const SplashScreen()),
@@ -110,21 +115,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final hunarColors = context.hunarColors;
+    final textTheme = theme.textTheme;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: AppColors.surfaceDim,
         automaticallyImplyLeading: false,
-        shape: const Border(
-          bottom: BorderSide(color: AppColors.borderSubtle, width: 1),
-        ),
         title: Text('My Profile', style: textTheme.headlineSmall),
+        actions: const [ThemeModeToggleButton(), SizedBox(width: AppSpacing.xs)],
       ),
       body: RefreshIndicator(
-        color: AppColors.accent,
-        backgroundColor: AppColors.surface,
+        color: hunarColors.goldText,
+        backgroundColor: colorScheme.surface,
         onRefresh: () async {
           await _loadProfile();
           await _fetchBookingStats();
@@ -139,9 +144,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Container(
               padding: const EdgeInsets.all(AppSpacing.lg),
               decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppRadii.xl),
-                border: Border.all(color: AppColors.border),
+                color: colorScheme.surface,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: hunarColors.border),
               ),
               child: Column(
                 children: [
@@ -152,7 +157,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       shape: BoxShape.circle,
                       color: AppColors.primary,
                       border: Border.all(
-                        color: AppColors.accent.withValues(alpha: 0.6),
+                        color: hunarColors.goldText.withValues(alpha: 0.7),
                         width: 2,
                       ),
                     ),
@@ -171,7 +176,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Text(
                       '@$_username',
                       style: textTheme.labelMedium?.copyWith(
-                        color: AppColors.accent,
+                        color: hunarColors.goldText,
                       ),
                     ),
                   ],
@@ -181,14 +186,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       vertical: AppSpacing.sm + 4,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceDim,
-                      borderRadius: BorderRadius.circular(AppRadii.lg),
-                      border: Border.all(color: AppColors.border),
+                      color: hunarColors.surfaceContainer,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: hunarColors.border),
                     ),
                     child: Row(
                       children: [
                         Expanded(
                           child: _statCell(
+                            context,
                             textTheme,
                             value: '$_activeCount',
                             label: 'Active Jobs',
@@ -198,10 +204,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         Container(
                           width: 1,
                           height: 30,
-                          color: AppColors.border,
+                          color: hunarColors.border,
                         ),
                         Expanded(
                           child: _statCell(
+                            context,
                             textTheme,
                             value: '$_completedCount',
                             label: 'Completed',
@@ -218,9 +225,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Container(
               padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppRadii.xl),
-                border: Border.all(color: AppColors.border),
+                color: colorScheme.surface,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: hunarColors.border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -228,20 +235,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Text('Account Details', style: textTheme.titleMedium),
                   const SizedBox(height: AppSpacing.sm),
                   _infoTile(
+                    context,
                     textTheme,
                     icon: Icons.phone_outlined,
                     label: 'Phone',
                     value: _phone.isEmpty ? 'Not added' : _phone,
                   ),
-                  const Divider(height: AppSpacing.md, color: AppColors.border),
+                  Divider(height: AppSpacing.md, color: hunarColors.border),
                   _infoTile(
+                    context,
                     textTheme,
                     icon: Icons.mail_outline_rounded,
                     label: 'Email',
                     value: _email.isEmpty ? 'Not added' : _email,
                   ),
-                  const Divider(height: AppSpacing.md, color: AppColors.border),
+                  Divider(height: AppSpacing.md, color: hunarColors.border),
                   _infoTile(
+                    context,
                     textTheme,
                     icon: Icons.location_city_outlined,
                     label: 'City',
@@ -255,9 +265,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Container(
               padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppRadii.xl),
-                border: Border.all(color: AppColors.border),
+                color: colorScheme.surface,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: hunarColors.border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,10 +275,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Saved Service Address', style: textTheme.titleMedium),
+                      Expanded(
+                        child: Text(
+                          'Saved Service Address',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.titleMedium,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
                       TextButton.icon(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xs + 2,
+                            vertical: AppSpacing.xs,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
                         onPressed: _editAddressOnMap,
-                        icon: const Icon(Icons.edit_location_alt_outlined, size: 16),
+                        icon: const Icon(
+                          Icons.edit_location_alt_outlined,
+                          size: 16,
+                        ),
                         label: const Text('Edit on Map'),
                       ),
                     ],
@@ -285,7 +314,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Text(
                       'Pinned: ${_lat!.toStringAsFixed(4)}, ${_lng!.toStringAsFixed(4)}',
                       style: textTheme.labelSmall?.copyWith(
-                        color: AppColors.success,
+                        color: hunarColors.success,
                       ),
                     ),
                   ],
@@ -296,22 +325,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
             // Logout button
             SizedBox(
               width: double.infinity,
-              height: 48,
+              height: 52,
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.error,
+                  foregroundColor: hunarColors.error,
                   side: BorderSide(
-                    color: AppColors.error.withValues(alpha: 0.6),
+                    color: hunarColors.error.withValues(alpha: 0.6),
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadii.xl),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 onPressed: _logout,
                 icon: const Icon(Icons.logout_rounded, size: 18),
                 label: Text(
                   'Log Out',
-                  style: textTheme.labelLarge?.copyWith(color: AppColors.error),
+                  style: textTheme.labelLarge?.copyWith(
+                    color: hunarColors.error,
+                  ),
                 ),
               ),
             ),
@@ -322,17 +353,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _statCell(
+    BuildContext context,
     TextTheme textTheme, {
     required String value,
     required String label,
     bool accent = false,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final hunarColors = context.hunarColors;
+
     return Column(
       children: [
         Text(
           value,
           style: textTheme.headlineSmall?.copyWith(
-            color: accent ? AppColors.accent : AppColors.textPrimary,
+            color: accent ? hunarColors.goldText : colorScheme.onSurface,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -342,27 +377,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _infoTile(
+    BuildContext context,
     TextTheme textTheme, {
     required IconData icon,
     required String label,
     required String value,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final hunarColors = context.hunarColors;
+
     return Row(
       children: [
-        Icon(icon, size: 19, color: AppColors.accent),
+        Icon(icon, size: 19, color: hunarColors.goldText),
         const SizedBox(width: AppSpacing.sm + 4),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: textTheme.labelSmall),
-            Text(
-              value,
-              style: textTheme.bodyMedium?.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w500,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: textTheme.labelSmall),
+              Text(
+                value,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurface,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     );

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/network/api_client.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/theme_controller.dart';
 import '../login/signup_card.dart';
 import 'chat_quote_screen.dart';
 import 'map_address_picker_screen.dart';
@@ -123,10 +124,9 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
     });
 
     final rawAddress = _addressController.text.trim();
-    final fullAddress =
-        (_includeMapLink && _lat != null && _lng != null)
-            ? '$rawAddress\nMap: https://www.google.com/maps?q=${_lat!.toStringAsFixed(6)},${_lng!.toStringAsFixed(6)}'
-            : rawAddress;
+    final fullAddress = (_includeMapLink && _lat != null && _lng != null)
+        ? '$rawAddress\nMap: https://www.google.com/maps?q=${_lat!.toStringAsFixed(6)},${_lng!.toStringAsFixed(6)}'
+        : rawAddress;
 
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -174,7 +174,10 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final hunarColors = context.hunarColors;
+    final textTheme = theme.textTheme;
     final user = (widget.worker['user'] as Map<String, dynamic>?) ?? {};
     final workerName = (user['full_name'] ?? user['username'] ?? 'Worker')
         .toString();
@@ -186,13 +189,10 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
     final skillLabel = '${skill[0].toUpperCase()}${skill.substring(1)}';
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: AppColors.surfaceDim,
-        shape: const Border(
-          bottom: BorderSide(color: AppColors.borderSubtle, width: 1),
-        ),
         title: Text('Describe Your Problem', style: textTheme.titleLarge),
+        actions: const [ThemeModeToggleButton(), SizedBox(width: AppSpacing.xs)],
       ),
       body: Form(
         key: _formKey,
@@ -207,16 +207,16 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
                 padding: const EdgeInsets.all(AppSpacing.sm + 4),
                 margin: const EdgeInsets.only(bottom: AppSpacing.md),
                 decoration: BoxDecoration(
-                  color: AppColors.error.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(AppRadii.lg),
+                  color: hunarColors.error.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: AppColors.error.withValues(alpha: 0.45),
+                    color: hunarColors.error.withValues(alpha: 0.45),
                   ),
                 ),
                 child: Text(
                   _errorMessage!,
                   style: textTheme.labelMedium?.copyWith(
-                    color: AppColors.textPrimary,
+                    color: colorScheme.onSurface,
                   ),
                 ),
               ),
@@ -225,9 +225,9 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
             Container(
               padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppRadii.xl),
-                border: Border.all(color: AppColors.border),
+                color: colorScheme.surface,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: hunarColors.border),
               ),
               child: Row(
                 children: [
@@ -254,10 +254,10 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: isAvailable
-                                ? AppColors.success
-                                : AppColors.textMuted,
+                                ? hunarColors.success
+                                : hunarColors.textMuted,
                             border: Border.all(
-                              color: AppColors.surface,
+                              color: colorScheme.surface,
                               width: 2,
                             ),
                           ),
@@ -281,10 +281,10 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
                             ),
                             if (isVerified) ...[
                               const SizedBox(width: AppSpacing.xs),
-                              const Icon(
+                              Icon(
                                 Icons.verified_rounded,
                                 size: 17,
-                                color: AppColors.success,
+                                color: hunarColors.success,
                               ),
                             ],
                           ],
@@ -301,19 +301,15 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            // Issue details
-            Text(
-              'Issue Details',
-              style: textTheme.titleMedium,
-            ),
+            Text('Issue Details', style: textTheme.titleMedium),
             const SizedBox(height: AppSpacing.sm),
             TextFormField(
               controller: _problemController,
               maxLines: 4,
               style: textTheme.bodyMedium?.copyWith(
-                color: AppColors.textPrimary,
+                color: colorScheme.onSurface,
               ),
-              cursorColor: AppColors.accent,
+              cursorColor: hunarColors.goldText,
               validator: (val) {
                 if (val == null || val.trim().length < 5) {
                   return 'Please describe your problem clearly (min 5 chars).';
@@ -321,28 +317,23 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
                 return null;
               },
               decoration: const InputDecoration(
-                fillColor: AppColors.surface,
                 hintText:
                     'Example: Kitchen sink pipe is leaking continuously under the cabinet.',
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            // Problem photo upload
-            Text(
-              'Problem Photo',
-              style: textTheme.titleMedium,
-            ),
+            Text('Problem Photo', style: textTheme.titleMedium),
             const SizedBox(height: AppSpacing.sm),
             InkWell(
               onTap: _pickPhoto,
-              borderRadius: BorderRadius.circular(AppRadii.xl),
+              borderRadius: BorderRadius.circular(18),
               child: Container(
                 padding: const EdgeInsets.all(AppSpacing.md),
                 decoration: BoxDecoration(
-                  color: AppColors.secondary.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(AppRadii.xl),
+                  color: hunarColors.accentSoft,
+                  borderRadius: BorderRadius.circular(18),
                   border: Border.all(
-                    color: AppColors.accent.withValues(alpha: 0.55),
+                    color: hunarColors.goldText.withValues(alpha: 0.55),
                     width: 1.2,
                   ),
                 ),
@@ -352,12 +343,12 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
                       width: 48,
                       height: 48,
                       decoration: BoxDecoration(
-                        color: AppColors.accent.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(AppRadii.lg),
+                        color: AppColors.accent.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.camera_alt_outlined,
-                        color: AppColors.accent,
+                        color: hunarColors.goldText,
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm + 4),
@@ -379,7 +370,7 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: textTheme.labelSmall?.copyWith(
-                              color: AppColors.accent,
+                              color: hunarColors.goldText,
                             ),
                           ),
                         ],
@@ -391,7 +382,7 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
                         clipBehavior: Clip.none,
                         children: [
                           ClipRRect(
-                            borderRadius: BorderRadius.circular(AppRadii.lg),
+                            borderRadius: BorderRadius.circular(10),
                             child: Image.memory(
                               _photoBytes!,
                               width: 56,
@@ -419,7 +410,7 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
                                 child: const Icon(
                                   Icons.close_rounded,
                                   size: 13,
-                                  color: AppColors.textPrimary,
+                                  color: AppColors.onPrimary,
                                 ),
                               ),
                             ),
@@ -432,12 +423,27 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            // Service address with map picker & inline edit
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Service Address', style: textTheme.titleMedium),
+                Expanded(
+                  child: Text(
+                    'Service Address',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.titleMedium,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
                 TextButton.icon(
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xs + 2,
+                      vertical: AppSpacing.xs,
+                    ),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
                   onPressed: _openMapPicker,
                   icon: const Icon(Icons.map_outlined, size: 16),
                   label: const Text('Pick on Map'),
@@ -448,9 +454,9 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
             Container(
               padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppRadii.xl),
-                border: Border.all(color: AppColors.border),
+                color: colorScheme.surface,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: hunarColors.border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -459,31 +465,30 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
                     controller: _addressController,
                     maxLines: 2,
                     style: textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textPrimary,
+                      color: colorScheme.onSurface,
                     ),
-                    cursorColor: AppColors.accent,
+                    cursorColor: hunarColors.goldText,
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) {
                         return 'Please enter or pick your service address.';
                       }
                       return null;
                     },
-                    decoration: const InputDecoration(
-                      fillColor: AppColors.surfaceDim,
+                    decoration: InputDecoration(
                       hintText: 'Flat / House No., Street, Landmark, City',
                       prefixIcon: Icon(
                         Icons.location_on_outlined,
-                        color: AppColors.accent,
+                        color: hunarColors.goldText,
                       ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.pin_drop_outlined,
                         size: 14,
-                        color: AppColors.textSecondary,
+                        color: hunarColors.textMuted,
                       ),
                       const SizedBox(width: AppSpacing.xs + 2),
                       Expanded(
@@ -493,8 +498,8 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
                               : 'Tap "Pick on Map" to auto-fill & pin exact place',
                           style: textTheme.labelSmall?.copyWith(
                             color: (_lat != null && _lng != null)
-                                ? AppColors.success
-                                : AppColors.textMuted,
+                                ? hunarColors.success
+                                : hunarColors.textMuted,
                           ),
                         ),
                       ),
@@ -504,7 +509,6 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            // Preferred time slots
             Text('Preferred Time', style: textTheme.titleMedium),
             const SizedBox(height: AppSpacing.sm),
             Wrap(
@@ -518,15 +522,15 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
                   showCheckmark: false,
                   onSelected: (_) => setState(() => _selectedTime = slot),
                   selectedColor: AppColors.accent,
-                  backgroundColor: AppColors.surface,
+                  backgroundColor: hunarColors.surfaceContainer,
                   labelStyle: textTheme.labelMedium?.copyWith(
-                    color: selected ? AppColors.primary : AppColors.textPrimary,
+                    color: selected ? AppColors.primary : colorScheme.onSurface,
                     fontWeight: FontWeight.w600,
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppRadii.full),
                     side: BorderSide(
-                      color: selected ? AppColors.accent : AppColors.border,
+                      color: selected ? AppColors.accent : hunarColors.border,
                     ),
                   ),
                 );
@@ -543,19 +547,18 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
           AppSpacing.screenMargin,
           AppSpacing.md + MediaQuery.of(context).padding.bottom,
         ),
-        decoration: const BoxDecoration(
-          color: AppColors.surfaceDim,
-          border: Border(top: BorderSide(color: AppColors.border)),
+        decoration: BoxDecoration(
+          color: colorScheme.surface,
+          border: Border(top: BorderSide(color: hunarColors.border)),
         ),
         child: SizedBox(
-          height: 50,
+          height: 52,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.accent,
               foregroundColor: AppColors.primary,
-              side: BorderSide.none,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadii.xl),
+                borderRadius: BorderRadius.circular(14),
               ),
             ),
             onPressed: _isSubmitting ? null : _submitRequest,
@@ -570,19 +573,26 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
                       ),
                     ),
                   )
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Send Request & Start Chat',
-                        style: textTheme.labelLarge?.copyWith(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w700,
+                : FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Send Request & Start Chat',
+                          style: textTheme.labelLarge?.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      const Icon(Icons.send_rounded, size: 18),
-                    ],
+                        const SizedBox(width: AppSpacing.sm),
+                        const Icon(
+                          Icons.send_rounded,
+                          size: 18,
+                          color: AppColors.primary,
+                        ),
+                      ],
+                    ),
                   ),
           ),
         ),

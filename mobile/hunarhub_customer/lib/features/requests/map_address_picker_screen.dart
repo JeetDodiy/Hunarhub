@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/theme_controller.dart';
 
 /// Returned result when the user confirms a service address & map pin.
 class PickedAddressResult {
@@ -22,8 +23,6 @@ class PickedAddressResult {
     this.includeMapLink = true,
   });
 
-  /// Full text sent to `service_address` on the backend so helpers can see
-  /// both the edited address and the exact map coordinates link.
   String get fullAddressWithPin {
     if (includeMapLink && latitude != null && longitude != null) {
       final lat = latitude!.toStringAsFixed(6);
@@ -34,9 +33,8 @@ class PickedAddressResult {
   }
 }
 
-/// Interactive OpenStreetMap slippy-tile pin picker with Nominatim search,
-/// reverse-geocoding auto-fill, and fully editable address fields.
-/// Requires zero third-party API keys and works on Chrome web & Android.
+/// Interactive OpenStreetMap slippy-tile pin picker supporting both Dark Mode
+/// and Light Mode.
 class MapAddressPickerScreen extends StatefulWidget {
   final String initialAddress;
   final String initialCity;
@@ -70,7 +68,6 @@ class _MapAddressPickerScreenState extends State<MapAddressPickerScreen> {
   final _landmarkController = TextEditingController();
   final _cityController = TextEditingController();
 
-  // Default falls back to saved coords or geocoded city name on open.
   double _lat = 22.3039;
   double _lng = 70.8022;
   int _zoom = 15;
@@ -130,9 +127,7 @@ class _MapAddressPickerScreenState extends State<MapAddressPickerScreen> {
           });
         }
       }
-    } catch (_) {
-      // Keep default coordinates silently when offline.
-    }
+    } catch (_) {}
   }
 
   Future<void> _searchPlaces() async {
@@ -240,7 +235,11 @@ class _MapAddressPickerScreenState extends State<MapAddressPickerScreen> {
       if (addr['postcode'] != null) addr['postcode'].toString(),
     ];
     final city =
-        (addr['city'] ?? addr['town'] ?? addr['village'] ?? addr['state_district'] ?? _cityController.text)
+        (addr['city'] ??
+                addr['town'] ??
+                addr['village'] ??
+                addr['state_district'] ??
+                _cityController.text)
             .toString();
 
     if (streetParts.isNotEmpty) {
@@ -256,7 +255,6 @@ class _MapAddressPickerScreenState extends State<MapAddressPickerScreen> {
     }
   }
 
-  // Slippy-map coordinate math (Web Mercator)
   double _lngToWorldX(double lng, int zoom) {
     return (lng + 180.0) / 360.0 * math.pow(2, zoom) * _tileSize;
   }
@@ -337,20 +335,19 @@ class _MapAddressPickerScreenState extends State<MapAddressPickerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final hunarColors = context.hunarColors;
+    final textTheme = theme.textTheme;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: AppColors.surfaceDim,
-        shape: const Border(
-          bottom: BorderSide(color: AppColors.borderSubtle, width: 1),
-        ),
         title: Text('Pick Address on Map', style: textTheme.titleLarge),
+        actions: const [ThemeModeToggleButton(), SizedBox(width: AppSpacing.xs)],
       ),
       body: Column(
         children: [
-          // Search bar
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.screenMargin,
@@ -362,33 +359,32 @@ class _MapAddressPickerScreenState extends State<MapAddressPickerScreen> {
               controller: _searchController,
               onSubmitted: (_) => _searchPlaces(),
               style: textTheme.bodyMedium?.copyWith(
-                color: AppColors.textPrimary,
+                color: colorScheme.onSurface,
               ),
-              cursorColor: AppColors.accent,
+              cursorColor: hunarColors.goldText,
               decoration: InputDecoration(
-                fillColor: AppColors.surface,
                 hintText: 'Search area, road, landmark or city...',
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   Icons.search_rounded,
-                  color: AppColors.textSecondary,
+                  color: hunarColors.textMuted,
                 ),
                 suffixIcon: _isSearching
-                    ? const Padding(
-                        padding: EdgeInsets.all(12),
+                    ? Padding(
+                        padding: const EdgeInsets.all(12),
                         child: SizedBox(
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: AppColors.accent,
+                            color: hunarColors.goldText,
                           ),
                         ),
                       )
                     : IconButton(
                         onPressed: _searchPlaces,
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.arrow_forward_rounded,
-                          color: AppColors.accent,
+                          color: hunarColors.goldText,
                         ),
                       ),
               ),
@@ -401,34 +397,34 @@ class _MapAddressPickerScreenState extends State<MapAddressPickerScreen> {
               ),
               constraints: const BoxConstraints(maxHeight: 160),
               decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppRadii.xl),
-                border: Border.all(color: AppColors.border),
+                color: colorScheme.surface,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: hunarColors.border),
               ),
               child: Material(
                 color: Colors.transparent,
-                borderRadius: BorderRadius.circular(AppRadii.xl),
+                borderRadius: BorderRadius.circular(18),
                 clipBehavior: Clip.antiAlias,
                 child: ListView.separated(
                   shrinkWrap: true,
                   itemCount: _searchResults.length,
                   separatorBuilder: (_, _) =>
-                      const Divider(height: 1, color: AppColors.border),
+                      Divider(height: 1, color: hunarColors.border),
                   itemBuilder: (context, index) {
                     final item = _searchResults[index];
                     return ListTile(
                       dense: true,
-                      leading: const Icon(
+                      leading: Icon(
                         Icons.place_outlined,
                         size: 18,
-                        color: AppColors.accent,
+                        color: hunarColors.goldText,
                       ),
                       title: Text(
                         (item['display_name'] ?? '').toString(),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.labelMedium?.copyWith(
-                          color: AppColors.textPrimary,
+                          color: colorScheme.onSurface,
                         ),
                       ),
                       onTap: () => _selectSearchResult(item),
@@ -437,7 +433,6 @@ class _MapAddressPickerScreenState extends State<MapAddressPickerScreen> {
                 ),
               ),
             ),
-          // Interactive slippy map canvas
           Expanded(
             flex: 5,
             child: Padding(
@@ -446,19 +441,18 @@ class _MapAddressPickerScreenState extends State<MapAddressPickerScreen> {
                 vertical: AppSpacing.sm,
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadii.xl),
+                borderRadius: BorderRadius.circular(18),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    border: Border.all(color: AppColors.border),
-                    borderRadius: BorderRadius.circular(AppRadii.xl),
+                    color: colorScheme.surface,
+                    border: Border.all(color: hunarColors.border),
+                    borderRadius: BorderRadius.circular(18),
                   ),
-                  child: _buildMapViewport(textTheme),
+                  child: _buildMapViewport(context, textTheme),
                 ),
               ),
             ),
           ),
-          // Editable address form
           Expanded(
             flex: 6,
             child: Container(
@@ -469,12 +463,12 @@ class _MapAddressPickerScreenState extends State<MapAddressPickerScreen> {
                 AppSpacing.screenMargin,
                 AppSpacing.md,
               ),
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(AppRadii.xl * 1.5),
+              decoration: BoxDecoration(
+                color: colorScheme.surface,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(18),
                 ),
-                border: Border(top: BorderSide(color: AppColors.border)),
+                border: Border(top: BorderSide(color: hunarColors.border)),
               ),
               child: SingleChildScrollView(
                 child: Column(
@@ -486,20 +480,23 @@ class _MapAddressPickerScreenState extends State<MapAddressPickerScreen> {
                         Expanded(
                           child: Text(
                             'Pin: ${_lat.toStringAsFixed(5)}, ${_lng.toStringAsFixed(5)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: textTheme.labelSmall?.copyWith(
-                              color: AppColors.textSecondary,
+                              color: hunarColors.textMuted,
                             ),
                           ),
                         ),
+                        const SizedBox(width: AppSpacing.sm),
                         TextButton.icon(
                           onPressed: _isGeocoding ? null : _autoFillFromPin,
                           icon: _isGeocoding
-                              ? const SizedBox(
+                              ? SizedBox(
                                   width: 14,
                                   height: 14,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: AppColors.accent,
+                                    color: hunarColors.goldText,
                                   ),
                                 )
                               : const Icon(
@@ -514,7 +511,7 @@ class _MapAddressPickerScreenState extends State<MapAddressPickerScreen> {
                       Text(
                         _statusMessage!,
                         style: textTheme.labelSmall?.copyWith(
-                          color: AppColors.accent,
+                          color: hunarColors.goldText,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
@@ -522,7 +519,7 @@ class _MapAddressPickerScreenState extends State<MapAddressPickerScreen> {
                     Text(
                       'House / Flat / Street',
                       style: textTheme.labelMedium?.copyWith(
-                        color: AppColors.textPrimary,
+                        color: colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs + 2),
@@ -530,9 +527,9 @@ class _MapAddressPickerScreenState extends State<MapAddressPickerScreen> {
                       controller: _streetController,
                       maxLines: 2,
                       style: textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textPrimary,
+                        color: colorScheme.onSurface,
                       ),
-                      cursorColor: AppColors.accent,
+                      cursorColor: hunarColors.goldText,
                       decoration: const InputDecoration(
                         hintText: 'Flat 402, Shivalik Heights, Main Road',
                       ),
@@ -546,17 +543,19 @@ class _MapAddressPickerScreenState extends State<MapAddressPickerScreen> {
                             children: [
                               Text(
                                 'Landmark / Area',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: textTheme.labelMedium?.copyWith(
-                                  color: AppColors.textPrimary,
+                                  color: colorScheme.onSurface,
                                 ),
                               ),
                               const SizedBox(height: AppSpacing.xs + 2),
                               TextField(
                                 controller: _landmarkController,
                                 style: textTheme.bodyMedium?.copyWith(
-                                  color: AppColors.textPrimary,
+                                  color: colorScheme.onSurface,
                                 ),
-                                cursorColor: AppColors.accent,
+                                cursorColor: hunarColors.goldText,
                                 decoration: const InputDecoration(
                                   hintText: 'Near City Park',
                                 ),
@@ -572,16 +571,16 @@ class _MapAddressPickerScreenState extends State<MapAddressPickerScreen> {
                               Text(
                                 'City',
                                 style: textTheme.labelMedium?.copyWith(
-                                  color: AppColors.textPrimary,
+                                  color: colorScheme.onSurface,
                                 ),
                               ),
                               const SizedBox(height: AppSpacing.xs + 2),
                               TextField(
                                 controller: _cityController,
                                 style: textTheme.bodyMedium?.copyWith(
-                                  color: AppColors.textPrimary,
+                                  color: colorScheme.onSurface,
                                 ),
-                                cursorColor: AppColors.accent,
+                                cursorColor: hunarColors.goldText,
                                 decoration: const InputDecoration(
                                   hintText: 'City',
                                 ),
@@ -606,7 +605,7 @@ class _MapAddressPickerScreenState extends State<MapAddressPickerScreen> {
                         title: Text(
                           'Include map pin link so helper can locate accurately',
                           style: textTheme.labelSmall?.copyWith(
-                            color: AppColors.textPrimary,
+                            color: colorScheme.onSurface,
                           ),
                         ),
                       ),
@@ -614,18 +613,21 @@ class _MapAddressPickerScreenState extends State<MapAddressPickerScreen> {
                     const SizedBox(height: AppSpacing.sm),
                     SizedBox(
                       width: double.infinity,
-                      height: 48,
+                      height: 52,
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.accent,
                           foregroundColor: AppColors.primary,
-                          side: BorderSide.none,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(AppRadii.xl),
+                            borderRadius: BorderRadius.circular(14),
                           ),
                         ),
                         onPressed: _confirmAddress,
-                        icon: const Icon(Icons.check_rounded, size: 18),
+                        icon: const Icon(
+                          Icons.check_rounded,
+                          size: 18,
+                          color: AppColors.primary,
+                        ),
                         label: Text(
                           'Confirm Service Address',
                           style: textTheme.labelLarge?.copyWith(
@@ -645,7 +647,10 @@ class _MapAddressPickerScreenState extends State<MapAddressPickerScreen> {
     );
   }
 
-  Widget _buildMapViewport(TextTheme textTheme) {
+  Widget _buildMapViewport(BuildContext context, TextTheme textTheme) {
+    final hunarColors = context.hunarColors;
+    final colorScheme = Theme.of(context).colorScheme;
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final vw = constraints.maxWidth;
@@ -678,7 +683,7 @@ class _MapAddressPickerScreenState extends State<MapAddressPickerScreen> {
                   fit: BoxFit.cover,
                   gaplessPlayback: true,
                   errorBuilder: (_, _, _) => Container(
-                    color: AppColors.surfaceContainer.withValues(alpha: 0.45),
+                    color: hunarColors.surfaceContainer.withValues(alpha: 0.45),
                   ),
                 ),
               ),
@@ -691,10 +696,9 @@ class _MapAddressPickerScreenState extends State<MapAddressPickerScreen> {
           child: Stack(
             children: [
               Positioned.fill(
-                child: Container(color: AppColors.surfaceDim),
+                child: Container(color: hunarColors.surfaceContainer),
               ),
               ...tiles,
-              // Fixed center location pin
               Center(
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 36),
@@ -725,47 +729,45 @@ class _MapAddressPickerScreenState extends State<MapAddressPickerScreen> {
                   ),
                 ),
               ),
-              // Zoom controls
               Positioned(
                 right: AppSpacing.sm + 2,
                 top: AppSpacing.sm + 2,
                 child: Column(
                   children: [
-                    _mapControlButton(
-                      Icons.add_rounded,
-                      () {
-                        if (_zoom < 19) setState(() => _zoom++);
-                      },
-                    ),
+                    _mapControlButton(context, Icons.add_rounded, () {
+                      if (_zoom < 19) setState(() => _zoom++);
+                    }),
                     const SizedBox(height: AppSpacing.xs),
-                    _mapControlButton(
-                      Icons.remove_rounded,
-                      () {
-                        if (_zoom > 3) setState(() => _zoom--);
-                      },
-                    ),
+                    _mapControlButton(context, Icons.remove_rounded, () {
+                      if (_zoom > 3) setState(() => _zoom--);
+                    }),
                   ],
                 ),
               ),
-              // Drag hint badge
               Positioned(
                 left: AppSpacing.sm + 2,
+                right: AppSpacing.sm + 2,
                 bottom: AppSpacing.sm + 2,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.xs,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.85),
-                    borderRadius: BorderRadius.circular(AppRadii.md),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Text(
-                    'Drag map to position pin • © OpenStreetMap',
-                    style: textTheme.labelSmall?.copyWith(
-                      fontSize: 10,
-                      color: AppColors.textPrimary,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: AppSpacing.xs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surface.withValues(alpha: 0.90),
+                      borderRadius: BorderRadius.circular(AppRadii.md),
+                      border: Border.all(color: hunarColors.border),
+                    ),
+                    child: Text(
+                      'Drag map to position pin • © OpenStreetMap',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.labelSmall?.copyWith(
+                        fontSize: 10,
+                        color: colorScheme.onSurface,
+                      ),
                     ),
                   ),
                 ),
@@ -777,21 +779,28 @@ class _MapAddressPickerScreenState extends State<MapAddressPickerScreen> {
     );
   }
 
-  Widget _mapControlButton(IconData icon, VoidCallback onTap) {
+  Widget _mapControlButton(
+    BuildContext context,
+    IconData icon,
+    VoidCallback onTap,
+  ) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final hunarColors = context.hunarColors;
+
     return Material(
-      color: AppColors.primary.withValues(alpha: 0.90),
-      borderRadius: BorderRadius.circular(AppRadii.lg),
+      color: colorScheme.surface.withValues(alpha: 0.92),
+      borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadii.lg),
+        borderRadius: BorderRadius.circular(10),
         child: Container(
           width: 34,
           height: 34,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadii.lg),
-            border: Border.all(color: AppColors.border),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: hunarColors.border),
           ),
-          child: Icon(icon, size: 18, color: AppColors.textPrimary),
+          child: Icon(icon, size: 18, color: colorScheme.onSurface),
         ),
       ),
     );

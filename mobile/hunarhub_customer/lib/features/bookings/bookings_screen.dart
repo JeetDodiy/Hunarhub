@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/network/api_client.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/theme_controller.dart';
 import '../login/signup_card.dart';
 import '../requests/chat_quote_screen.dart';
 
@@ -65,9 +66,9 @@ class _BookingsScreenState extends State<BookingsScreen> {
       await _fetchRequests();
     } on DioException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(extractAuthError(e))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(extractAuthError(e))));
     }
   }
 
@@ -75,12 +76,6 @@ class _BookingsScreenState extends State<BookingsScreen> {
     final submitted = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppRadii.xl * 1.5),
-        ),
-      ),
       builder: (_) => _ReviewBottomSheet(request: request),
     );
     if (submitted == true) {
@@ -111,7 +106,10 @@ class _BookingsScreenState extends State<BookingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final hunarColors = context.hunarColors;
+    final textTheme = theme.textTheme;
     final filtered = _requests.where((r) {
       final status = (r['status'] ?? '').toString();
       final isDone = status == 'completed' || status == 'cancelled';
@@ -119,21 +117,15 @@ class _BookingsScreenState extends State<BookingsScreen> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: AppColors.surfaceDim,
         automaticallyImplyLeading: false,
-        shape: const Border(
-          bottom: BorderSide(color: AppColors.borderSubtle, width: 1),
-        ),
         title: Text('My Bookings', style: textTheme.headlineSmall),
         actions: [
+          const ThemeModeToggleButton(),
           IconButton(
             onPressed: _fetchRequests,
-            icon: const Icon(
-              Icons.refresh_rounded,
-              color: AppColors.textSecondary,
-            ),
+            icon: Icon(Icons.refresh_rounded, color: hunarColors.textMuted),
             tooltip: 'Refresh bookings',
           ),
           const SizedBox(width: AppSpacing.xs),
@@ -141,7 +133,6 @@ class _BookingsScreenState extends State<BookingsScreen> {
       ),
       body: Column(
         children: [
-          // Segmented Active / Completed toggle
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.screenMargin,
@@ -152,14 +143,15 @@ class _BookingsScreenState extends State<BookingsScreen> {
             child: Container(
               padding: const EdgeInsets.all(AppSpacing.xs),
               decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppRadii.xl),
-                border: Border.all(color: AppColors.border),
+                color: colorScheme.surface,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: hunarColors.border),
               ),
               child: Row(
                 children: [
                   Expanded(
                     child: _segmentTab(
+                      context,
                       textTheme,
                       label: 'Active',
                       selected: !_showCompleted,
@@ -168,6 +160,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
                   ),
                   Expanded(
                     child: _segmentTab(
+                      context,
                       textTheme,
                       label: 'Completed',
                       selected: _showCompleted,
@@ -180,22 +173,24 @@ class _BookingsScreenState extends State<BookingsScreen> {
           ),
           Expanded(
             child: RefreshIndicator(
-              color: AppColors.accent,
-              backgroundColor: AppColors.surface,
+              color: hunarColors.goldText,
+              backgroundColor: colorScheme.surface,
               onRefresh: _fetchRequests,
               child: _isLoading
-                  ? const Center(
-                      child: CircularProgressIndicator(color: AppColors.accent),
+                  ? Center(
+                      child: CircularProgressIndicator(
+                        color: hunarColors.goldText,
+                      ),
                     )
                   : _errorMessage != null
                   ? ListView(
                       padding: const EdgeInsets.all(AppSpacing.screenMargin),
                       children: [
                         const SizedBox(height: AppSpacing.xl),
-                        const Icon(
+                        Icon(
                           Icons.cloud_off_rounded,
                           size: 40,
-                          color: AppColors.textMuted,
+                          color: hunarColors.textMuted,
                         ),
                         const SizedBox(height: AppSpacing.sm + 4),
                         Text(
@@ -225,7 +220,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
                               ? Icons.task_alt_rounded
                               : Icons.calendar_today_outlined,
                           size: 44,
-                          color: AppColors.textMuted,
+                          color: hunarColors.textMuted,
                         ),
                         const SizedBox(height: AppSpacing.md),
                         Text(
@@ -244,7 +239,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
                       ),
                       itemCount: filtered.length,
                       itemBuilder: (context, index) =>
-                          _buildBookingCard(textTheme, filtered[index]),
+                          _buildBookingCard(context, textTheme, filtered[index]),
                     ),
             ),
           ),
@@ -254,11 +249,15 @@ class _BookingsScreenState extends State<BookingsScreen> {
   }
 
   Widget _segmentTab(
+    BuildContext context,
     TextTheme textTheme, {
     required String label,
     required bool selected,
     required VoidCallback onTap,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final hunarColors = context.hunarColors;
+
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -266,24 +265,38 @@ class _BookingsScreenState extends State<BookingsScreen> {
         curve: AppMotion.fastCurve,
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm + 2),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : Colors.transparent,
-          borderRadius: BorderRadius.circular(AppRadii.lg),
+          color: selected
+              ? (isDark ? AppColors.primary : AppColors.primary)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
           border: selected
-              ? Border.all(color: AppColors.accent.withValues(alpha: 0.45))
+              ? Border.all(
+                  color: isDark
+                      ? AppColors.accent.withValues(alpha: 0.45)
+                      : AppColors.primary,
+                )
               : null,
         ),
         alignment: Alignment.center,
         child: Text(
           label,
           style: textTheme.labelLarge?.copyWith(
-            color: selected ? AppColors.accent : AppColors.textSecondary,
+            color: selected
+                ? (isDark ? AppColors.accent : AppColors.onPrimary)
+                : hunarColors.textMuted,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildBookingCard(TextTheme textTheme, Map<String, dynamic> req) {
+  Widget _buildBookingCard(
+    BuildContext context,
+    TextTheme textTheme,
+    Map<String, dynamic> req,
+  ) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final hunarColors = context.hunarColors;
     final requestId = (req['id'] as num).toInt();
     final workerName = (req['worker_name'] ?? 'Worker').toString();
     final categoryName = (req['category_name'] ?? 'Service').toString();
@@ -294,23 +307,23 @@ class _BookingsScreenState extends State<BookingsScreen> {
     final review = req['review'] as Map<String, dynamic>?;
 
     final (statusLabel, statusColor, stepIndex) = switch (status) {
-      'quoted' => ('Quoted', AppColors.accent, 1),
-      'accepted' => ('Accepted', AppColors.success, 2),
-      'completed' => ('Completed', AppColors.success, 3),
-      'cancelled' => ('Cancelled', AppColors.error, 0),
-      _ => ('Pending', AppColors.textSecondary, 0),
+      'quoted' => ('Quoted', hunarColors.goldText, 1),
+      'accepted' => ('Accepted', hunarColors.success, 2),
+      'completed' => ('Completed', hunarColors.success, 3),
+      'cancelled' => ('Cancelled', hunarColors.error, 0),
+      _ => ('Pending', hunarColors.textMuted, 0),
     };
 
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.xl),
-        border: Border.all(color: AppColors.border),
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: hunarColors.border),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadii.xl),
+        borderRadius: BorderRadius.circular(18),
         onTap: () async {
           await Navigator.of(context).push(
             MaterialPageRoute(builder: (_) => ChatQuoteScreen(request: req)),
@@ -357,7 +370,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
                     vertical: AppSpacing.xs,
                   ),
                   decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.16),
+                    color: statusColor.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(AppRadii.full),
                     border: Border.all(
                       color: statusColor.withValues(alpha: 0.45),
@@ -383,22 +396,27 @@ class _BookingsScreenState extends State<BookingsScreen> {
             ),
             if (status != 'cancelled') ...[
               const SizedBox(height: AppSpacing.md - 2),
-              _buildProgressSteps(textTheme, stepIndex),
+              _buildProgressSteps(context, textTheme, stepIndex),
             ],
-            const Divider(height: AppSpacing.lg, color: AppColors.border),
+            Divider(height: AppSpacing.lg, color: hunarColors.border),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  quote != null
-                      ? 'Quote: ₹${quote['estimated_cost']}'
-                      : 'Awaiting quote',
-                  style: textTheme.labelLarge?.copyWith(
-                    color: quote != null
-                        ? AppColors.accent
-                        : AppColors.textMuted,
+                Flexible(
+                  child: Text(
+                    quote != null
+                        ? 'Quote: ₹${quote['estimated_cost']}'
+                        : 'Awaiting quote',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.labelLarge?.copyWith(
+                      color: quote != null
+                          ? hunarColors.goldText
+                          : hunarColors.textMuted,
+                    ),
                   ),
                 ),
+                const SizedBox(width: AppSpacing.sm),
                 if (status == 'completed' && review == null)
                   TextButton.icon(
                     onPressed: () => _openReviewSheet(req),
@@ -408,16 +426,16 @@ class _BookingsScreenState extends State<BookingsScreen> {
                 else if (status == 'completed' && review != null)
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.star_rounded,
                         size: 16,
-                        color: AppColors.accent,
+                        color: hunarColors.goldText,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         'Rated ${review['rating']}/5',
                         style: textTheme.labelSmall?.copyWith(
-                          color: AppColors.accent,
+                          color: hunarColors.goldText,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -426,15 +444,15 @@ class _BookingsScreenState extends State<BookingsScreen> {
                 else if (status == 'accepted')
                   TextButton.icon(
                     onPressed: () => _markCompleted(requestId),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.task_alt_rounded,
                       size: 16,
-                      color: AppColors.success,
+                      color: hunarColors.success,
                     ),
                     label: Text(
                       'Mark Done',
                       style: textTheme.labelLarge?.copyWith(
-                        color: AppColors.success,
+                        color: hunarColors.success,
                       ),
                     ),
                   )
@@ -459,7 +477,13 @@ class _BookingsScreenState extends State<BookingsScreen> {
     );
   }
 
-  Widget _buildProgressSteps(TextTheme textTheme, int currentStep) {
+  Widget _buildProgressSteps(
+    BuildContext context,
+    TextTheme textTheme,
+    int currentStep,
+  ) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final hunarColors = context.hunarColors;
     const labels = ['Requested', 'Quoted', 'Accepted', 'Done'];
     return Row(
       children: List.generate(labels.length, (i) {
@@ -475,18 +499,20 @@ class _BookingsScreenState extends State<BookingsScreen> {
                       decoration: BoxDecoration(
                         color: reached
                             ? AppColors.accent
-                            : AppColors.surfaceContainer,
+                            : hunarColors.surfaceContainer,
                         borderRadius: BorderRadius.circular(AppRadii.full),
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       labels[i],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: textTheme.labelSmall?.copyWith(
                         fontSize: 10,
                         color: reached
-                            ? AppColors.textPrimary
-                            : AppColors.textMuted,
+                            ? colorScheme.onSurface
+                            : hunarColors.textMuted,
                       ),
                     ),
                   ],
@@ -541,21 +567,18 @@ class _ReviewBottomSheetState extends State<_ReviewBottomSheet> {
     try {
       await _dio.post(
         '/requests/${widget.request['id']}/review/',
-        data: {
-          'rating': _rating,
-          'comment': parts.join(' — '),
-        },
+        data: {'rating': _rating, 'comment': parts.join(' — ')},
       );
       if (!mounted) return;
       Navigator.of(context).pop(true);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Thanks for your review!')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Thanks for your review!')));
     } on DioException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(extractAuthError(e))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(extractAuthError(e))));
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
@@ -563,7 +586,10 @@ class _ReviewBottomSheetState extends State<_ReviewBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final hunarColors = context.hunarColors;
+    final textTheme = theme.textTheme;
     final workerName = (widget.request['worker_name'] ?? 'Worker').toString();
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
@@ -581,35 +607,38 @@ class _ReviewBottomSheetState extends State<_ReviewBottomSheet> {
             width: 42,
             height: 4,
             decoration: BoxDecoration(
-              color: AppColors.surfaceContainer,
+              color: hunarColors.surfaceContainer,
               borderRadius: BorderRadius.circular(AppRadii.full),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
             'Rate Your Experience',
-            style: textTheme.labelMedium?.copyWith(color: AppColors.accent),
+            style: textTheme.labelMedium?.copyWith(color: hunarColors.goldText),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text('Rate $workerName', style: textTheme.titleLarge),
           const SizedBox(height: AppSpacing.md),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(5, (i) {
-              final starValue = i + 1;
-              return IconButton(
-                onPressed: () => setState(() => _rating = starValue),
-                icon: Icon(
-                  starValue <= _rating
-                      ? Icons.star_rounded
-                      : Icons.star_outline_rounded,
-                  size: 36,
-                  color: starValue <= _rating
-                      ? AppColors.accent
-                      : AppColors.textMuted,
-                ),
-              );
-            }),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(5, (i) {
+                final starValue = i + 1;
+                return IconButton(
+                  onPressed: () => setState(() => _rating = starValue),
+                  icon: Icon(
+                    starValue <= _rating
+                        ? Icons.star_rounded
+                        : Icons.star_outline_rounded,
+                    size: 36,
+                    color: starValue <= _rating
+                        ? AppColors.accent
+                        : hunarColors.textMuted,
+                  ),
+                );
+              }),
+            ),
           ),
           const SizedBox(height: AppSpacing.sm),
           Wrap(
@@ -622,16 +651,16 @@ class _ReviewBottomSheetState extends State<_ReviewBottomSheet> {
                 label: Text(tag),
                 selected: active,
                 showCheckmark: false,
-                selectedColor: AppColors.secondary.withValues(alpha: 0.35),
-                backgroundColor: AppColors.surfaceDim,
+                selectedColor: hunarColors.accentSoft,
+                backgroundColor: hunarColors.surfaceContainer,
                 labelStyle: textTheme.labelSmall?.copyWith(
-                  color: active ? AppColors.accent : AppColors.textPrimary,
+                  color: active ? hunarColors.goldText : colorScheme.onSurface,
                   fontWeight: FontWeight.w600,
                 ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadii.full),
                   side: BorderSide(
-                    color: active ? AppColors.accent : AppColors.border,
+                    color: active ? hunarColors.goldText : hunarColors.border,
                   ),
                 ),
                 onSelected: (_) {
@@ -650,24 +679,22 @@ class _ReviewBottomSheetState extends State<_ReviewBottomSheet> {
           TextField(
             controller: _commentController,
             maxLines: 3,
-            style: textTheme.bodyMedium?.copyWith(color: AppColors.textPrimary),
-            cursorColor: AppColors.accent,
+            style: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurface),
+            cursorColor: hunarColors.goldText,
             decoration: const InputDecoration(
-              fillColor: AppColors.surfaceDim,
               hintText: 'Share your experience...',
             ),
           ),
           const SizedBox(height: AppSpacing.md),
           SizedBox(
             width: double.infinity,
-            height: 48,
+            height: 52,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.accent,
                 foregroundColor: AppColors.primary,
-                side: BorderSide.none,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadii.xl),
+                  borderRadius: BorderRadius.circular(14),
                 ),
               ),
               onPressed: _isSubmitting ? null : _submitReview,

@@ -4,11 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/network/api_client.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/theme_controller.dart';
 import '../requests/create_request_screen.dart';
 
-/// Screen 2: Worker Profile fetched live from `GET /workers/<id>/`.
-/// Styled strictly with `design_system.md` tokens (`AppColors`, `AppSpacing`,
-/// `AppRadii`, `AppMotion`).
+/// Screen 2: Worker Profile fetched live from `GET /workers/<id>/`,
+/// supporting both Dark Mode and Light Mode.
 class WorkerProfileScreen extends StatefulWidget {
   final int workerId;
   final Map<String, dynamic>? initialWorker;
@@ -99,18 +99,16 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
     final worker = _worker;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: AppColors.surfaceDim,
-        shape: const Border(
-          bottom: BorderSide(color: AppColors.borderSubtle, width: 1),
-        ),
         title: Text('Worker Profile', style: textTheme.titleLarge),
         actions: [
+          const ThemeModeToggleButton(),
           IconButton(
             onPressed: worker == null ? null : _shareProfile,
             icon: const Icon(Icons.share_outlined),
@@ -119,15 +117,24 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
           const SizedBox(width: AppSpacing.xs),
         ],
       ),
-      body: _buildBody(textTheme, worker),
-      bottomNavigationBar: worker == null ? null : _buildBottomBar(textTheme, worker),
+      body: _buildBody(context, textTheme, worker),
+      bottomNavigationBar: worker == null
+          ? null
+          : _buildBottomBar(context, textTheme, worker),
     );
   }
 
-  Widget _buildBody(TextTheme textTheme, Map<String, dynamic>? worker) {
+  Widget _buildBody(
+    BuildContext context,
+    TextTheme textTheme,
+    Map<String, dynamic>? worker,
+  ) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final hunarColors = context.hunarColors;
+
     if (_isLoading && worker == null) {
-      return const Center(
-        child: CircularProgressIndicator(color: AppColors.accent),
+      return Center(
+        child: CircularProgressIndicator(color: hunarColors.goldText),
       );
     }
 
@@ -138,10 +145,10 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.person_off_outlined,
                 size: 42,
-                color: AppColors.textMuted,
+                color: hunarColors.textMuted,
               ),
               const SizedBox(height: AppSpacing.md),
               Text(
@@ -182,8 +189,8 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
         : <Map<String, dynamic>>[];
 
     return RefreshIndicator(
-      color: AppColors.accent,
-      backgroundColor: AppColors.surface,
+      color: hunarColors.goldText,
+      backgroundColor: colorScheme.surface,
       onRefresh: _fetchWorkerDetail,
       child: ListView(
         padding: const EdgeInsets.symmetric(
@@ -196,16 +203,16 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
               padding: const EdgeInsets.all(AppSpacing.sm + 4),
               margin: const EdgeInsets.only(bottom: AppSpacing.md),
               decoration: BoxDecoration(
-                color: AppColors.error.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(AppRadii.lg),
+                color: hunarColors.error.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: AppColors.error.withValues(alpha: 0.45),
+                  color: hunarColors.error.withValues(alpha: 0.45),
                 ),
               ),
               child: Text(
                 _errorMessage!,
                 style: textTheme.labelMedium?.copyWith(
-                  color: AppColors.textPrimary,
+                  color: colorScheme.onSurface,
                 ),
               ),
             ),
@@ -214,9 +221,9 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
           Container(
             padding: const EdgeInsets.all(AppSpacing.lg),
             decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadii.xl),
-              border: Border.all(color: AppColors.border),
+              color: colorScheme.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: hunarColors.border),
             ),
             child: Column(
               children: [
@@ -229,7 +236,7 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
                         shape: BoxShape.circle,
                         color: AppColors.primary,
                         border: Border.all(
-                          color: AppColors.accent.withValues(alpha: 0.6),
+                          color: hunarColors.goldText.withValues(alpha: 0.7),
                           width: 2,
                         ),
                       ),
@@ -251,10 +258,10 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: isAvailable
-                              ? AppColors.success
-                              : AppColors.textMuted,
+                              ? hunarColors.success
+                              : hunarColors.textMuted,
                           border: Border.all(
-                            color: AppColors.surface,
+                            color: colorScheme.surface,
                             width: 2.5,
                           ),
                         ),
@@ -275,9 +282,9 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
                     ),
                     if (isVerified) ...[
                       const SizedBox(width: AppSpacing.xs + 2),
-                      const Icon(
+                      Icon(
                         Icons.verified_rounded,
-                        color: AppColors.success,
+                        color: hunarColors.success,
                         size: 20,
                       ),
                     ],
@@ -295,25 +302,25 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
                     vertical: AppSpacing.xs + 2,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.secondary.withValues(alpha: 0.25),
+                    color: hunarColors.accentSoft,
                     borderRadius: BorderRadius.circular(AppRadii.full),
                     border: Border.all(
-                      color: AppColors.accent.withValues(alpha: 0.45),
+                      color: hunarColors.goldText.withValues(alpha: 0.45),
                     ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.workspace_premium_rounded,
                         size: 14,
-                        color: AppColors.accent,
+                        color: hunarColors.goldText,
                       ),
                       const SizedBox(width: AppSpacing.xs + 2),
                       Text(
                         skillLabel,
                         style: textTheme.labelSmall?.copyWith(
-                          color: AppColors.accent,
+                          color: hunarColors.goldText,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -326,31 +333,42 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
                     vertical: AppSpacing.sm + 4,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceDim,
-                    borderRadius: BorderRadius.circular(AppRadii.lg),
-                    border: Border.all(color: AppColors.border),
+                    color: hunarColors.surfaceContainer,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: hunarColors.border),
                   ),
                   child: Row(
                     children: [
                       Expanded(
                         child: _buildStatCell(
+                          context,
                           textTheme,
                           value: '$rating ★',
                           label: 'Rating',
                           accentValue: true,
                         ),
                       ),
-                      Container(width: 1, height: 32, color: AppColors.border),
+                      Container(
+                        width: 1,
+                        height: 32,
+                        color: hunarColors.border,
+                      ),
                       Expanded(
                         child: _buildStatCell(
+                          context,
                           textTheme,
                           value: '$completedJobs',
                           label: 'Jobs Done',
                         ),
                       ),
-                      Container(width: 1, height: 32, color: AppColors.border),
+                      Container(
+                        width: 1,
+                        height: 32,
+                        color: hunarColors.border,
+                      ),
                       Expanded(
                         child: _buildStatCell(
+                          context,
                           textTheme,
                           value: '$experienceYears Yrs',
                           label: 'Experience',
@@ -367,9 +385,9 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
           Container(
             padding: const EdgeInsets.all(AppSpacing.lg),
             decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadii.xl),
-              border: Border.all(color: AppColors.border),
+              color: colorScheme.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: hunarColors.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -387,20 +405,22 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.sm,
                   children: [
-                    _buildSkillChip(textTheme, categoryName),
-                    _buildSkillChip(textTheme, skillLabel),
+                    _buildSkillChip(context, textTheme, categoryName),
+                    _buildSkillChip(context, textTheme, skillLabel),
                     _buildSkillChip(
+                      context,
                       textTheme,
                       isAvailable ? 'Available Now' : 'Currently Busy',
                       dotColor: isAvailable
-                          ? AppColors.success
-                          : AppColors.textMuted,
+                          ? hunarColors.success
+                          : hunarColors.textMuted,
                     ),
                     if (isVerified)
                       _buildSkillChip(
+                        context,
                         textTheme,
                         'ID Verified',
-                        dotColor: AppColors.success,
+                        dotColor: hunarColors.success,
                       ),
                   ],
                 ),
@@ -412,34 +432,44 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Customer Reviews', style: textTheme.titleLarge),
+              Expanded(
+                child: Text(
+                  'Customer Reviews',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.titleLarge,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
               Text(
                 '$rating (${reviews.length})',
-                style: textTheme.labelMedium?.copyWith(color: AppColors.accent),
+                style: textTheme.labelMedium?.copyWith(
+                  color: hunarColors.goldText,
+                ),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm + 4),
           if (_isLoading)
-            const Padding(
-              padding: EdgeInsets.all(AppSpacing.lg),
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
               child: Center(
-                child: CircularProgressIndicator(color: AppColors.accent),
+                child: CircularProgressIndicator(color: hunarColors.goldText),
               ),
             )
           else if (reviews.isEmpty)
             Container(
               padding: const EdgeInsets.all(AppSpacing.lg),
               decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppRadii.xl),
-                border: Border.all(color: AppColors.border),
+                color: colorScheme.surface,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: hunarColors.border),
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.rate_review_outlined,
-                    color: AppColors.textMuted,
+                    color: hunarColors.textMuted,
                   ),
                   const SizedBox(width: AppSpacing.sm + 4),
                   Expanded(
@@ -452,7 +482,9 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
               ),
             )
           else
-            ...reviews.map((review) => _buildReviewCard(textTheme, review)),
+            ...reviews.map(
+              (review) => _buildReviewCard(context, textTheme, review),
+            ),
           const SizedBox(height: AppSpacing.md),
         ],
       ),
@@ -460,40 +492,57 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
   }
 
   Widget _buildStatCell(
+    BuildContext context,
     TextTheme textTheme, {
     required String value,
     required String label,
     bool accentValue = false,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final hunarColors = context.hunarColors;
+
     return Column(
       children: [
-        Text(
-          value,
-          style: textTheme.titleMedium?.copyWith(
-            color: accentValue ? AppColors.accent : AppColors.textPrimary,
-            fontWeight: FontWeight.w700,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            value,
+            maxLines: 1,
+            style: textTheme.titleMedium?.copyWith(
+              color: accentValue ? hunarColors.goldText : colorScheme.onSurface,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.xs - 1),
-        Text(label, style: textTheme.labelSmall),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: textTheme.labelSmall,
+        ),
       ],
     );
   }
 
   Widget _buildSkillChip(
+    BuildContext context,
     TextTheme textTheme,
     String label, {
-    Color dotColor = AppColors.accent,
+    Color? dotColor,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final hunarColors = context.hunarColors;
+
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm + 4,
         vertical: AppSpacing.xs + 2,
       ),
       decoration: BoxDecoration(
-        color: AppColors.surfaceDim,
+        color: hunarColors.surfaceContainer,
         borderRadius: BorderRadius.circular(AppRadii.full),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: hunarColors.border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -501,19 +550,28 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
           Container(
             width: 6,
             height: 6,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: dotColor),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: dotColor ?? hunarColors.goldText,
+            ),
           ),
           const SizedBox(width: AppSpacing.xs + 2),
           Text(
             label,
-            style: textTheme.labelSmall?.copyWith(color: AppColors.textPrimary),
+            style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurface),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildReviewCard(TextTheme textTheme, Map<String, dynamic> review) {
+  Widget _buildReviewCard(
+    BuildContext context,
+    TextTheme textTheme,
+    Map<String, dynamic> review,
+  ) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final hunarColors = context.hunarColors;
     final customerName = (review['customer_name'] ?? 'Customer').toString();
     final rating = (review['rating'] as num?)?.toInt() ?? 0;
     final comment = (review['comment'] ?? '').toString().trim();
@@ -528,9 +586,9 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
       margin: const EdgeInsets.only(bottom: AppSpacing.sm + 4),
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.xl),
-        border: Border.all(color: AppColors.border),
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: hunarColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -539,11 +597,11 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
             children: [
               CircleAvatar(
                 radius: 18,
-                backgroundColor: AppColors.surfaceContainer,
+                backgroundColor: hunarColors.surfaceContainer,
                 child: Text(
                   initials,
                   style: textTheme.labelSmall?.copyWith(
-                    color: AppColors.textPrimary,
+                    color: colorScheme.onSurface,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -553,10 +611,7 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      customerName,
-                      style: textTheme.labelLarge,
-                    ),
+                    Text(customerName, style: textTheme.labelLarge),
                     Row(
                       children: List.generate(
                         5,
@@ -567,7 +622,7 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
                           size: 14,
                           color: index < rating
                               ? AppColors.accent
-                              : AppColors.textMuted,
+                              : hunarColors.textMuted,
                         ),
                       ),
                     ),
@@ -586,7 +641,13 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
     );
   }
 
-  Widget _buildBottomBar(TextTheme textTheme, Map<String, dynamic> worker) {
+  Widget _buildBottomBar(
+    BuildContext context,
+    TextTheme textTheme,
+    Map<String, dynamic> worker,
+  ) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final hunarColors = context.hunarColors;
     final isAvailable = worker['is_available'] == true;
     final bottomInset = MediaQuery.of(context).padding.bottom;
 
@@ -597,9 +658,9 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
         AppSpacing.screenMargin,
         AppSpacing.md + bottomInset,
       ),
-      decoration: const BoxDecoration(
-        color: AppColors.surfaceDim,
-        border: Border(top: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        border: Border(top: BorderSide(color: hunarColors.border)),
       ),
       child: Row(
         children: [
@@ -614,8 +675,8 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
                   isAvailable ? 'Available' : 'Busy',
                   style: textTheme.titleMedium?.copyWith(
                     color: isAvailable
-                        ? AppColors.success
-                        : AppColors.textMuted,
+                        ? hunarColors.success
+                        : hunarColors.textMuted,
                   ),
                 ),
               ],
@@ -624,14 +685,13 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
           Expanded(
             flex: 3,
             child: SizedBox(
-              height: 48,
+              height: 52,
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.accent,
                   foregroundColor: AppColors.primary,
-                  side: BorderSide.none,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadii.xl),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 onPressed: () {
@@ -643,11 +703,15 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
                 },
                 iconAlignment: IconAlignment.end,
                 icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                label: Text(
-                  'Request Service',
-                  style: textTheme.labelLarge?.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w700,
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'Request Service',
+                    maxLines: 1,
+                    style: textTheme.labelLarge?.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
